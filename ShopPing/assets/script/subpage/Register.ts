@@ -1,4 +1,5 @@
-import { _decorator, Component, EditBox, find, log, Node, NodeEventType } from 'cc';
+import { _decorator, Component, EditBox, find, log, Node, NodeEventType, Vec3 } from 'cc';
+import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
 @ccclass('Register')
@@ -6,27 +7,32 @@ export class Register extends Component {
 
     protected returnButton: Node;
     protected registerButton: Node;
+    protected common: Common;
+
     
     protected onLoad(): void {
         //获取返回按钮
         this.returnButton = find('Return',this.node);
         //获取注册按钮
         this.registerButton = find('BackGround/SignIn',this.node);
+        this.common = Common.getInstance();
+
     }
     protected start():void {
         //左上角返回
-        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this)
+        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
         //注册
-        this.registerButton.on(Node.EventType.TOUCH_END,this.register,this)
+        this.registerButton.on(Node.EventType.TOUCH_END,this.register,this);
     }
     
       //返回
     protected returnPage(TOUCH_END: NodeEventType, ReturnEnd: any) {
         console.log('返回');
-        this.node.removeFromParent();
-        //加载Login页面
-        find('Canvas').emit('Login')
-
+        this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
+            this.node.removeFromParent();
+            //加载Login页面
+            find('Canvas').emit('Login');
+        })
     }
 
     //注册

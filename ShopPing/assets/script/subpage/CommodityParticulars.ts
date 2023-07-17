@@ -1,4 +1,4 @@
-import { _decorator, Component, find, Label, Node, NodeEventType, PageView } from 'cc';
+import { _decorator, Component, find, Label, Node, NodeEventType, PageView, UITransform } from 'cc';
 const { ccclass, property } = _decorator;
 @ccclass('CommodityParticulars')
 export class CommodityParticulars extends Component {
@@ -41,15 +41,14 @@ export class CommodityParticulars extends Component {
         //获取返回按钮
         this.returnButton = find('Return',this.node);
         //获取下单按钮
-        this.shopOrder = find('Bottom',this.node);
-
+        this.shopOrder = find('Button',this.node);
     }
 
     
     protected onEnable() {
         console.log(123)
         this.showInformation();
-        find('Canvas/Foot').active = false;
+        find('Canvas/Conten/Foot').active = false;
 
     }
 
@@ -58,26 +57,26 @@ export class CommodityParticulars extends Component {
         this.totalPages = this.pageView.getPages().length;
         this.schedule(this.autoScroll, 3);
         //注册添加数量事件
-        this.shopAdd.on(Node.EventType.TOUCH_END,this.addShopEnd,this);
+        this.shopAdd.on(Node.EventType.TOUCH_END,this.addShopTouch,this);
         //注册减少数量事件
-        this.shopMinus.on(Node.EventType.TOUCH_END,this.minusShopEnd,this);
+        this.shopMinus.on(Node.EventType.TOUCH_END,this.minusShopTouch,this);
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
         //注册下单事件
-        this.shopOrder.on(Node.EventType.TOUCH_END,this.shopOrderEnd,this);
+        this.shopOrder.on(Node.EventType.TOUCH_END,this.shopOrderTouch,this);
 
         this.shopSize.children.forEach(element => {
             element.on(Node.EventType.TOUCH_END,this.selectSize,this);
         });
     }
-    shopOrderEnd(TOUCH_END: NodeEventType, shopOrderEnd: any, arg2: this) {
-        console.log('下单，跳转下单页面，若未登录则跳转登录页面');
+    protected shopOrderTouch(TOUCH_END: NodeEventType, shopOrderTouch: any, arg2: this) {
+        console.log(this.node.parent,'下单，跳转下单页面，若未登录则跳转登录页面');
         this.node.removeFromParent();
         find('Canvas').emit('OrderPayment');
         
     }
     
-    returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+    protected returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
         console.log('返回');  
         this.node.removeFromParent();
         find('Canvas').emit('Login');      
@@ -89,13 +88,13 @@ export class CommodityParticulars extends Component {
     }
 
     //减少数量
-    protected minusShopEnd(TOUCH_END: NodeEventType, minusShopEnd: any, arg2: this) {
+    protected minusShopTouch(TOUCH_END: NodeEventType, minusShopEnd: any, arg2: this) {
         this.num -= 1;
 
     }
 
     //添加数量
-    protected addShopEnd(TOUCH_END: NodeEventType, addShopEnd: any) {
+    protected addShopTouch(TOUCH_END: NodeEventType, addShopEnd: any) {
         this.num += 1;
 
         // this.ShopSum.getComponent(Label).string = b.toString();
@@ -112,6 +111,9 @@ export class CommodityParticulars extends Component {
 
     //展示页面信息
     protected showInformation() {
+        const contentNode = find('GreyBottom/ScrollView/view/content', this.node);
+        const itemNode = find('GreyBottom/ScrollView/view/content/item', this.node);
+        contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
 
     }
     

@@ -1,4 +1,4 @@
-import { _decorator, Component, find, Node, NodeEventType, Vec3 } from 'cc';
+import { _decorator, Component, find, log, Node, NodeEventType, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
@@ -7,26 +7,76 @@ export class OrderPayment extends Component {
 
     protected returnButton: any;
     protected common: Common;
+    protected showAddress: Node;
+    protected pitchOn: Node;
+    protected pitchOnBright: Node;
+    protected submitOrder: Node;
 
     protected onLoad(): void {
         this.common = Common.getInstance();
+        //获取返回按钮
         this.returnButton = find('Return',this.node);
-        
+        //获取跳转地址按钮
+        this.showAddress = find('GrayBackground/RightArrow',this.node);
+        //获取选中按钮 (灰色)
+        this.pitchOn = find('Pay/Select_P',this.node);
+        //获取选中按钮 (亮色)
+        this.pitchOnBright = find('Pay/Select',this.node);
+        //获取跳转支付页面按钮
+        this.submitOrder = find('foot/SubmitOrder',this.node);
+
+    }
+    protected onEnable(): void {
+        //展示页面信息
+        this.showInformation();
+    }
+
+    protected showInformation() {
+        log('展示页面信息，全局变量，或者事件监听');
     }
 
     protected start() {
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
+        //注册跳转地址事件
+        this.showAddress.on(Node.EventType.TOUCH_END,this.addressPage,this);
+        //注册选中事件
+        this.pitchOn.on(Node.EventType.TOUCH_END,this.pitchOnTouch,this);
+        //注册跳转支付页面的按钮
+        this.submitOrder.on(Node.EventType.TOUCH_END,this.submitOrderTouch,this);
+
     }
 
-    returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
-        console.log('返回');        
-        // this.node.removeFromParent();
-        this.common.playTweenAnimation(this.node,0.5,{ position: new Vec3(720,0,0)},null,null,null,()=>{
-            find('Canvas').emit('CommodityParticulars')
+    protected submitOrderTouch (TOUCH_END: NodeEventType, submitOrderEnd: any, arg2: this) {
+        if(this.pitchOnBright.active){
+            this.node.removeFromParent();
+            find('Canvas').emit('OrderPage');
+        }else {
+            log('请先选择支付方式');
+        }
+        
+    }
+
+    protected pitchOnTouch (TOUCH_END: NodeEventType, pitchOnEnd: any, arg2: this) {
+        // this.pitchOn.active = false;
+        this.pitchOnBright.active = !this.pitchOnBright.active;
+        if(this.pitchOnBright.active){
+            log(this.pitchOnBright.active,'选中')
+        }
+
+    }
+    protected addressPage (TOUCH_END: NodeEventType, addressPage: any, arg2: this) {
+        log('跳转地址页面');
+        this.node.removeFromParent();
+        find('Canvas').emit('Address');
+    }
+
+    protected returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+        console.log('返回'); 
+        this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
+            this.node.removeFromParent();
+            find('Canvas').emit('CommodityParticulars');
         })
-
-
     }
 
     protected update(deltaTime: number) {

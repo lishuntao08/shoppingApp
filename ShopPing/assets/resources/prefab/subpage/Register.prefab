@@ -45,7 +45,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": 720,
       "y": 0,
       "z": 0
     },
@@ -2891,7 +2891,7 @@
     "_right": 0,
     "_top": 0,
     "_bottom": 0,
-    "_horizontalCenter": 0,
+    "_horizontalCenter": 720,
     "_verticalCenter": 0,
     "_isAbsLeft": true,
     "_isAbsRight": true,

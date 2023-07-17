@@ -64,9 +64,6 @@ export class Game extends Component {
         this.node.on(eventName, (event: Event) => {
           find('Conten/Page',this.node).active = show;
           const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
-        //   tween(prefab)
-        //   .to(0.2, { position:v3(0,0,0)}) // 0.5秒内从左侧移动到屏幕中央
-        //   .start();
           this.common.playTweenAnimation(prefab,0.2,{ position: new Vec3(0,0,0)},null,null,null)
           prefab.parent = find(nodePath,this.node);
           //加弹出动画
@@ -94,7 +91,7 @@ export class Game extends Component {
       
     //加载首页
     protected createPage() {
-        const CommodityParticulars = this.uiView.getPrefabFromPool('Login') as Node;
+        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
         CommodityParticulars.parent = find('Canvas/Conten/Page');
         
     }
