@@ -40,12 +40,15 @@ export class Game extends Component {
     }
 
     protected eventListening() {
-        this.monitorMessage('Register', 'Register');
-        this.monitorMessage('Login', 'Login');
-        this.monitorMessage('OrderPayment', 'OrderPayment');
-        this.monitorMessage('CommodityParticulars', 'CommodityParticulars');
-
-
+                            //频道      节点        路径            //隐藏Page节点或显示
+        this.monitorMessage('AddAddress', 'AddAddress','Conten/Page',true);
+        this.monitorMessage('Address', 'Address','Conten/Page',true);
+        this.monitorMessage('CommodityParticulars', 'CommodityParticulars','Conten/Main',false);
+        this.monitorMessage('Login', 'Login','Conten/Page',true);
+        this.monitorMessage('OrderPage', 'OrderPage','Conten/Page',true);
+        this.monitorMessage('OrderPayment', 'OrderPayment','Conten/Page',true);
+        this.monitorMessage('PersonalCenter', 'PersonalCenter','Conten/Main',false);
+        this.monitorMessage('Register', 'Register','Conten/Page',true);
     }
 
     /** 
@@ -57,14 +60,15 @@ export class Game extends Component {
 
     */
     //加载对应预制体  如果是弹窗则需要设置动画的一些属性
-    protected monitorMessage(eventName: string, prefabName: string, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
+    protected monitorMessage(eventName: string, prefabName: string, nodePath: any ,show: boolean, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
         this.node.on(eventName, (event: Event) => {
+          find('Conten/Page',this.node).active = show;
           const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
         //   tween(prefab)
         //   .to(0.2, { position:v3(0,0,0)}) // 0.5秒内从左侧移动到屏幕中央
         //   .start();
           this.common.playTweenAnimation(prefab,0.2,{ position: new Vec3(0,0,0)},null,null,null)
-          prefab.parent = find('Page',this.node);
+          prefab.parent = find(nodePath,this.node);
           //加弹出动画
         //   this.showPopup(prefab, animationTime, maskNodeFlag, popupType);
 
@@ -91,8 +95,7 @@ export class Game extends Component {
     //加载首页
     protected createPage() {
         const CommodityParticulars = this.uiView.getPrefabFromPool('Login') as Node;
-
-        CommodityParticulars.parent = this.node.getChildByName('Page');
+        CommodityParticulars.parent = find('Canvas/Conten/Page');
         
     }
 
