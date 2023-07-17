@@ -1,0 +1,102 @@
+import { _decorator, Component, instantiate , Node, Prefab , log, EventTarget, find, View, tween, v3, Vec2, Vec3} from 'cc';
+import UiManager from '../common/UiManager';
+import ScriptManagement from '../common/ScriptManagement';
+import { AlertManagers } from '../common/AlertManagers';
+import { Common } from '../common/Common';
+
+const { ccclass, property } = _decorator;
+
+@ccclass('Game')
+export class Game extends Component {
+
+    protected eventTarget = new EventTarget();
+    protected uiView: UiManager;
+    protected scriptManagement: ScriptManagement;
+    protected alertManagers: AlertManagers;
+    protected common: Common;
+
+    protected onLoad(): void {
+        //加载子模块  视图
+        this.uiView = UiManager.getInstance();
+        //加载脚本
+        this.scriptManagement = new ScriptManagement();
+        this.common = Common.getInstance();
+        // this.AlertManagers = AlertManagers.getInstance();
+
+    }
+
+    protected start(): void{
+        //初始化游戏资源
+        this.uiView.init();
+        //因为是异步所以延迟执行，防止资源未加载完成
+        setTimeout(() => {
+            //加载登录页
+            this.createPage();
+            this.addAllViewScripts();
+        },1000)
+        //监听事件  控制页面展示
+        this.eventListening();
+
+    }
+
+    protected eventListening() {
+        this.monitorMessage('Register', 'Register');
+        this.monitorMessage('Login', 'Login');
+        this.monitorMessage('OrderPayment', 'OrderPayment');
+        this.monitorMessage('CommodityParticulars', 'CommodityParticulars');
+
+
+    }
+
+    /** 
+         @param eventName 监听名称
+         @param prefabName 预制体名称
+         @param animationTime 弹窗动画执行时间
+         @param maskNodeFlag 是否开启遮罩背景
+         @param popupType 弹窗类型
+
+    */
+    //加载对应预制体  如果是弹窗则需要设置动画的一些属性
+    protected monitorMessage(eventName: string, prefabName: string, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
+        this.node.on(eventName, (event: Event) => {
+          const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
+        //   tween(prefab)
+        //   .to(0.2, { position:v3(0,0,0)}) // 0.5秒内从左侧移动到屏幕中央
+        //   .start();
+          this.common.playTweenAnimation(prefab,0.2,{ position: new Vec3(0,0,0)},null,null,null)
+          prefab.parent = find('Page',this.node);
+          //加弹出动画
+        //   this.showPopup(prefab, animationTime, maskNodeFlag, popupType);
+
+        });
+      }
+
+
+    // 给所有视图添加脚本
+    protected addAllViewScripts() {
+            
+        this.uiView.viewPrefabs.forEach((node, viewName) => {
+            const scriptName = viewName;
+            const scriptComponent = this.scriptManagement.scriptDict.get(scriptName);
+            if (scriptComponent) {
+                node.addComponent(scriptComponent);
+            //     // 可以在这里对脚本组件进行进一步的设置或操作
+            }
+        });
+    }
+
+    
+
+      
+    //加载首页
+    protected createPage() {
+        const CommodityParticulars = this.uiView.getPrefabFromPool('Login') as Node;
+
+        CommodityParticulars.parent = this.node.getChildByName('Page');
+        
+    }
+
+
+}
+
+

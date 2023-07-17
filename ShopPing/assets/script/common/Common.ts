@@ -1,0 +1,55 @@
+import { _decorator, Component, Prefab, resources, tween } from 'cc';
+const { ccclass, property } = _decorator;
+
+@ccclass('Common')
+export class Common extends Component {
+
+    private static instance: Common; // 全局类的唯一实例
+
+    /**
+     * 获取全局类的唯一实例
+     */
+    public static getInstance(): Common {
+        if (!Common.instance) {
+            Common.instance = new Common();
+        }
+        return Common.instance;
+    }
+
+    /**  动态加载资源，可以带回调函数 ，返回promise对象
+    * @param url resources文件路径
+    * @param type 资源类型
+    * @param callback 回调函数
+    */
+    public load_res(url:string,type:any,callback?: { (value: any): void; (value: any): void; (arg0: any): void; }){
+        return new Promise((resolve, reject) => {
+            resources.load(url, type,(err, res:any) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    if(callback){
+                        callback(res);
+                    }
+                    resolve(res);
+                }
+            });
+        })
+    }
+
+    // 封装 Tween 动画的函数 
+    public playTweenAnimation(node, duration: number, targetProps: any, delay?: number,durationTwo?:number,targetPropsTwo?:any, callback?: Function) {
+        console.log(node,targetProps)
+        tween(node)
+        .to(duration, targetProps)
+        .delay(delay)
+        .to(durationTwo, targetPropsTwo)
+        .call(() => {
+            if (callback) {
+                callback();
+            }
+        })
+      .start();
+    }
+}
+
+
