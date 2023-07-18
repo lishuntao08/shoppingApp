@@ -1,5 +1,5 @@
 
-export const goodTypes = {
+export const GoodTypes = {
     "Women's Clothing": 1,
     "Men's Clothing": 2,
     "Kid's Clothing": 3,
@@ -8,7 +8,7 @@ export const goodTypes = {
     "Kid's Shoes": 6
 }
 
-export const typesSize = {
+export const TypesSize = {
     1: ["XS", "S", "M", "L", "XL"],
     2: ["S", "M", "L", "XL", "XXL"],
     3: ["2Y", "3Y", "4Y", "5Y", "6Y", "7Y"],
@@ -16,6 +16,8 @@ export const typesSize = {
     5: ["8", "8.5", "9", "10", "10.5", "11", "12"],
     6: ["1.5 Big kid", "2 Big kid", "3 Big kid", "4 Big kid", "5 Big kid", "6 Big kid", "7 Big kid"]
 }
+
+export const HotGoodsIndexList = [0, 1, 2, 3, 10, 40, 44, 66, 88, 91, 100, 121];
 
 export const DataCofnig = [
     {
