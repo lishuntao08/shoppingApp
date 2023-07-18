@@ -1,23 +1,23 @@
 
-export const GoodTypes = {
-    "Women's Clothing": 1,
-    "Men's Clothing": 2,
-    "Kid's Clothing": 3,
-    "Women's Shoes": 4,
-    "Men's Shoes": 5,
-    "Kid's Shoes": 6
+export const GoodTypesDes = {//分类名对应的资源目录关系
+    "Women's Clothing": "type1",
+    "Men's Clothing": "type2",
+    "Kid's Clothing": "type3",
+    "Women's Shoes": "type4",
+    "Men's Shoes": "type5",
+    "Kid's Shoes": "type6"
 }
 
-export const TypesSize = {
-    1: ["XS", "S", "M", "L", "XL"],
-    2: ["S", "M", "L", "XL", "XXL"],
-    3: ["2Y", "3Y", "4Y", "5Y", "6Y", "7Y"],
-    4: ["6", "6.5", "7", "7.5", "8.5", "9", "9.5"],
-    5: ["8", "8.5", "9", "10", "10.5", "11", "12"],
-    6: ["1.5 Big kid", "2 Big kid", "3 Big kid", "4 Big kid", "5 Big kid", "6 Big kid", "7 Big kid"]
+export const TypesSize = {//分类尺码配置
+    "Women's Clothing": ["XS", "S", "M", "L", "XL"],
+    "Men's Clothing": ["S", "M", "L", "XL", "XXL"],
+    "Kid's Clothing": ["2Y", "3Y", "4Y", "5Y", "6Y", "7Y"],
+    "Women's Shoes": ["6", "6.5", "7", "7.5", "8.5", "9", "9.5"],
+    "Men's Shoes": ["8", "8.5", "9", "10", "10.5", "11", "12"],
+    "Kid's Shoes": ["1.5 Big kid", "2 Big kid", "3 Big kid", "4 Big kid", "5 Big kid", "6 Big kid", "7 Big kid"]
 }
 
-export const HotGoodsIndexList = [0, 1, 2, 3, 10, 40, 44, 66, 88, 91, 100, 121];
+export const HotGoodsIndexList = [0, 1, 2, 3, 10, 40, 44, 66, 88, 91, 100, 121];//热度商品下标列表
 
 export const DataCofnig = [
     {
