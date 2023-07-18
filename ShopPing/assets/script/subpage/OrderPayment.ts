@@ -11,6 +11,12 @@ export class OrderPayment extends Component {
     protected pitchOn: Node;
     protected pitchOnBright: Node;
     protected submitOrder: Node;
+    protected addRess: Node;
+    protected numberType: Node;
+    protected phoneNumber: Node;
+    protected userName: Node;
+    protected shopPicture: Node;
+    protected shopMessage: Node;
 
     protected onLoad(): void {
         this.common = Common.getInstance();
@@ -24,11 +30,25 @@ export class OrderPayment extends Component {
         this.pitchOnBright = find('Pay/Select',this.node);
         //获取跳转支付页面按钮
         this.submitOrder = find('foot/SubmitOrder',this.node);
+        //获取姓名
+        this.userName = find('GrayBackground/icon/Name',this.node);
+        //获取地址节点
+        this.addRess = find('GrayBackground/Address',this.node);
+        //获取手机号类型
+        this.numberType = find('GrayBackground/icon/NumberType',this.node);
+        //获取手机号
+        this.phoneNumber = find('GrayBackground/icon/Number',this.node);
+        //获取商品图节点
+        this.shopPicture = find('ProductDisplay/GrayBackground_3',this.node);
+        //获取商品信息
+        this.shopMessage = find('ProductDisplay/GrayBackground_4',this.node);
 
     }
     protected onEnable(): void {
         //展示页面信息
         this.showInformation();
+        log(this.shopMessage,'000000000000000000000')
+
     }
 
     protected showInformation() {
@@ -49,8 +69,9 @@ export class OrderPayment extends Component {
 
     protected submitOrderTouch (TOUCH_END: NodeEventType, submitOrderEnd: any, arg2: this) {
         if(this.pitchOnBright.active){
-            this.node.removeFromParent();
-            find('Canvas').emit('OrderPage');
+            log('拉支付页面');
+            // this.node.removeFromParent();
+            // find('Canvas').emit('OrderPage');
         }else {
             log('请先选择支付方式');
         }

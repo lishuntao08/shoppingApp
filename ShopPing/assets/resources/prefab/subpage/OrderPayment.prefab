@@ -3151,7 +3151,7 @@
       "__id__": 136
     },
     "_children": [],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 146
@@ -4391,7 +4391,7 @@
     "__prefab": {
       "__id__": 207
     },
-    "_alignFlags": 18,
+    "_alignFlags": 17,
     "_target": null,
     "_left": 0,
     "_right": 0,

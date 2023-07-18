@@ -10,7 +10,7 @@ export class Common extends Component {
      * 获取全局类的唯一实例
      */
     public static getInstance(): Common {
-        if (!Common.instance) {
+        if (Common.instance == null) {
             Common.instance = new Common();
         }
         return Common.instance;

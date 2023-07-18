@@ -61,13 +61,14 @@ export class Game extends Component {
     */
     //加载对应预制体  如果是弹窗则需要设置动画的一些属性
     protected monitorMessage(eventName: string, prefabName: string, nodePath: any ,show: boolean, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
-        this.node.on(eventName, (event: Event) => {
+        this.node.on(eventName, (event: any) => {
           find('Conten/Page',this.node).active = show;
           const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
           this.common.playTweenAnimation(prefab,0.2,{ position: new Vec3(0,0,0)},null,null,null)
           prefab.parent = find(nodePath,this.node);
           //加弹出动画
         //   this.showPopup(prefab, animationTime, maskNodeFlag, popupType);
+            // log(event,'------------------')
 
         });
       }
@@ -91,7 +92,7 @@ export class Game extends Component {
       
     //加载首页
     protected createPage() {
-        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
+        const CommodityParticulars = this.uiView.getPrefabFromPool('PersonalCenter') as Node;
         CommodityParticulars.parent = find('Canvas/Conten/Page');
         
     }

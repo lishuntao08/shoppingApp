@@ -3,7 +3,7 @@ const { ccclass, property } = _decorator;
 @ccclass('CommodityParticulars')
 export class CommodityParticulars extends Component {
 
-    protected pageView: PageView;
+    protected pageView: Node;
     //当前页下标
     protected currentPageIndex: number;
     //轮播图总长度
@@ -23,7 +23,7 @@ export class CommodityParticulars extends Component {
 
     protected onLoad(): void {
         //获取轮播图
-        this.pageView = find('PageView',this.node).getComponent(PageView);
+        this.pageView = find('PageView',this.node);
         //获取商品标题
         this.shopTitle = find('GreyBottom/Title',this.node);
         //获取商品介绍
@@ -42,19 +42,22 @@ export class CommodityParticulars extends Component {
         this.returnButton = find('Return',this.node);
         //获取下单按钮
         this.shopOrder = find('Button',this.node);
+
+        console.log(this.pageView,'轮播图图片')
     }
 
     
     protected onEnable() {
         console.log(123)
         this.showInformation();
+        this.selfAdaption();
         find('Canvas/Conten/Foot').active = false;
 
     }
 
     protected start(): void {
         this.currentPageIndex = 0;
-        this.totalPages = this.pageView.getPages().length;
+        this.totalPages = this.pageView.getComponent(PageView).getPages().length;
         this.schedule(this.autoScroll, 3);
         //注册添加数量事件
         this.shopAdd.on(Node.EventType.TOUCH_END,this.addShopTouch,this);
@@ -99,6 +102,14 @@ export class CommodityParticulars extends Component {
 
         // this.ShopSum.getComponent(Label).string = b.toString();
     }
+
+    //滚动自适应
+    protected selfAdaption () {
+        const contentNode = find('GreyBottom/ScrollView/view/content', this.node);
+        const itemNode = find('GreyBottom/ScrollView/view/content/item', this.node);
+        contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
+    }
+
     //轮播动画
     protected autoScroll() {
         this.currentPageIndex++;
@@ -106,14 +117,12 @@ export class CommodityParticulars extends Component {
             this.currentPageIndex = 0;
         }
 
-        this.pageView.scrollToPage(this.currentPageIndex, 0.5);
+        this.pageView.getComponent(PageView).scrollToPage(this.currentPageIndex, 0.5);
     }
 
     //展示页面信息
     protected showInformation() {
-        const contentNode = find('GreyBottom/ScrollView/view/content', this.node);
-        const itemNode = find('GreyBottom/ScrollView/view/content/item', this.node);
-        contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
+        
 
     }
     
