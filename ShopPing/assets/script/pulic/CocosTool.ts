@@ -10,7 +10,7 @@ export class CocosTool {
         return this.m_instance;
     }
 
-    async asyncLoadSprites(url: string, isNetwork: boolean = false): Promise<SpriteFrame> {      
+    async asyncLoadSprites(url: string, isNetwork: boolean = false): Promise<SpriteFrame> {
         if (isNetwork) {
             let promise = new Promise<SpriteFrame>((resolve, reject) => {
                 assetManager.loadRemote(url, SpriteFrame, (error: Error, resource: SpriteFrame) => {
@@ -48,30 +48,31 @@ export class CocosTool {
 * @param suffix 超出显示宽度时,后缀，默认为..
 * @returns 
 */
-    limitString(label: Label | null | undefined, content: string, width: number = 298, suffix = "...") {
+    limitString(label: Label | null | undefined, content: string, width: number = 100, suffix = "...") {
         if (label) {
             //计算内容大小
             label.string = content;
-            label.forceDoLayout();
-            let trans = label.getComponent(UITransform) as UITransform;
-            let contentWidth = trans.width;
-            if (contentWidth <= width) {
-                return;
-            }
-            //每一个字的宽度
-            let singleWidth = contentWidth / content.length;
-            let overWidth = contentWidth - width;
-            let overCount = overWidth / singleWidth;
-            overCount = Math.floor(overCount);
-            let subString = content.substring(0, content.length - overCount) + suffix;
-            if (label.assemblerData && label.assemblerData.context) {
-                let safeWidth = safeMeasureText(label.assemblerData.context, subString)
-                while (safeWidth > width) {
-                    subString = subString.substring(0, subString.length - suffix.length - 1) + suffix;
-                    safeWidth = safeMeasureText(label.assemblerData.context, subString)
+            label.scheduleOnce(() => {
+                let trans = label.getComponent(UITransform) as UITransform;
+                let contentWidth = trans.width;
+                if (contentWidth <= width) {
+                    return;
                 }
-            }
-            label.string = subString;
+                //每一个字的宽度
+                let singleWidth = contentWidth / content.length;
+                let overWidth = contentWidth - width;
+                let overCount = overWidth / singleWidth;
+                overCount = Math.floor(overCount);
+                let subString = content.substring(0, content.length - overCount) + suffix;
+                if (label.assemblerData && label.assemblerData.context) {
+                    let safeWidth = safeMeasureText(label.assemblerData.context, subString)
+                    while (safeWidth > width) {
+                        subString = subString.substring(0, subString.length - suffix.length - 1) + suffix;
+                        safeWidth = safeMeasureText(label.assemblerData.context, subString)
+                    }
+                }
+                label.string = subString;
+            })
         }
     }
 }
