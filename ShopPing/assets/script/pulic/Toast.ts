@@ -29,7 +29,7 @@ export default class Toast extends Component {
         let winHeight = screen.windowSize.height;
         let t = instantiate(this.toast);
         t.parent = this.node;
-        t.position = v3(winWeight / 2, winHeight / 2);
+        t.position = v3(0, 0, 0);// v3(winWeight / 2, winHeight / 2);
         t.scale = v3(0, 0);
         t.getChildByName("ConentLabel").getComponent(Label).string = title;
         arg = typeof (arg) == "number" ? arg : 1;
