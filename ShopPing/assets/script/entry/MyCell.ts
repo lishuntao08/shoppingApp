@@ -9,6 +9,7 @@ export interface CellData {
     type: number,
     dataIndex1: number,//对应数组的下标值
     dataIndex2: number,//对应数组的下标值
+    content: string,//内容
 }
 
 @ccclass('MyCell')

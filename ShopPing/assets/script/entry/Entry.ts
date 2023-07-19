@@ -6,6 +6,7 @@ import { DataCofnig, HotGoodsIndexList } from '../DataConfig';
 const { ccclass, property } = _decorator;
 
 const SPEC_TYPE_NAME = "All";
+const SPEC_TITLE = "Hot Product";
 
 @ccclass
 export class Entry extends EventComponent implements TableViewDelegate {
@@ -28,9 +29,9 @@ export class Entry extends EventComponent implements TableViewDelegate {
 
     private updateDataByType(typeName: string) {
         this._datas = [];
-        this._datas.push({ type: 1, dataIndex1: -1, dataIndex2: -1 });
-        this._datas.push({ type: 2, dataIndex1: -1, dataIndex2: -1 });
-        this._datas.push({ type: 3, dataIndex1: -1, dataIndex2: -1 });
+        this._datas.push({ type: 1, dataIndex1: -1, dataIndex2: -1, content: "" });
+        this._datas.push({ type: 2, dataIndex1: -1, dataIndex2: -1, content: "" });
+        this._datas.push({ type: 3, dataIndex1: -1, dataIndex2: -1, content: typeName == SPEC_TYPE_NAME ? SPEC_TITLE : typeName });
         let aar = [];
         if (typeName == SPEC_TYPE_NAME) {
             for (let i = 0; i < HotGoodsIndexList.length; i++) {
@@ -38,7 +39,7 @@ export class Entry extends EventComponent implements TableViewDelegate {
                     aar.push(HotGoodsIndexList[i]);
                 }
                 if (aar.length == 2) {
-                    this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: aar[1] });
+                    this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: aar[1], content: "" });
                     aar = [];
                 }
             }
@@ -48,15 +49,16 @@ export class Entry extends EventComponent implements TableViewDelegate {
                     aar.push(i);
                 }
                 if (aar.length == 2) {
-                    this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: aar[1] });
+                    this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: aar[1], content: "" });
                     aar = [];
                 }
             }
         }
         if (aar.length == 1) {
-            this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: -1 });
+            this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: -1, content: "" });
         }
         this._tableViewV.reloadData();
+
     }
 
     updateCellData(view: TableView, cell: MyCell): void {

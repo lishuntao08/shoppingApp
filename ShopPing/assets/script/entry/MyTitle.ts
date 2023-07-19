@@ -1,4 +1,4 @@
-import { _decorator, Component, Node } from 'cc';
+import { _decorator, Component, find, Label, Node } from 'cc';
 import { TableViewCell } from '../pulic/TableView/TableViewCell';
 import { CellData } from './MyCell';
 const { ccclass, property } = _decorator;
@@ -16,7 +16,7 @@ export class MyTitle extends TableViewCell {
     }
 
     updateData(v: CellData) {
-
+        find("txt", this.node).getComponent(Label).string = v.content;
     }
 }
 
