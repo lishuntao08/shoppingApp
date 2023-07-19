@@ -58,7 +58,7 @@ export class CommodityParticulars extends Component {
         console.log('123')
         this.showInformation();
         this.selfAdaption();
-        find('Canvas/Conten/Foot').active = false;
+        find('Canvas/Content/Foot').active = false;
 
     }
 

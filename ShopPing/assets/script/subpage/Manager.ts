@@ -3,6 +3,7 @@ import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
 import { Common } from '../common/Common';
+import Toast from '../pulic/Toast';
 
 const { ccclass, property } = _decorator;
 
@@ -40,23 +41,27 @@ export class Manager extends Component {
         //初始化游戏资源
         await this.uiView.init();
         //加载登录页
-        this.createPage();
+        // this.createPage();
         this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
+
+        this.scheduleOnce(() => {
+            Toast.show("1111111111111111");
+        }, 5);
 
     }
 
     protected eventListening() {
         //频道      节点        路径            //隐藏Page节点或显示
-        this.monitorMessage('AddAddress', 'AddAddress', 'Conten/Page', true);
-        this.monitorMessage('Address', 'Address', 'Conten/Page', true);
-        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Conten/Main', false);
-        this.monitorMessage('Login', 'Login', 'Conten/Page', true);
-        this.monitorMessage('OrderPage', 'OrderPage', 'Conten/Page', true);
-        this.monitorMessage('OrderPayment', 'OrderPayment', 'Conten/Page', true);
-        this.monitorMessage('PersonalCenter', 'PersonalCenter', 'Conten/Main', false);
-        this.monitorMessage('Register', 'Register', 'Conten/Page', true);
+        this.monitorMessage('AddAddress', 'AddAddress', 'Content/Page', true);
+        this.monitorMessage('Address', 'Address', 'Content/Page', true);
+        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Content/Main', false);
+        this.monitorMessage('Login', 'Login', 'Content/Page', true);
+        this.monitorMessage('OrderPage', 'OrderPage', 'Content/Page', true);
+        this.monitorMessage('OrderPayment', 'OrderPayment', 'Content/Page', true);
+        this.monitorMessage('PersonalCenter', 'PersonalCenter', 'Content/Main', false);
+        this.monitorMessage('Register', 'Register', 'Content/Page', true);
     }
 
     /** 
@@ -70,7 +75,7 @@ export class Manager extends Component {
     //加载对应预制体  如果是弹窗则需要设置动画的一些属性
     protected monitorMessage(eventName: string, prefabName: string, nodePath: any, show: boolean, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
         this.node.on(eventName, (event: any) => {
-            find('Conten/Page', this.node).active = show;
+            find('Content/Page', this.node).active = show;
             const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
             this.common.playTweenAnimation(prefab, 0.2, { position: new Vec3(0, 0, 0) }, null, null, null)
             prefab.parent = find(nodePath, this.node);
@@ -101,7 +106,7 @@ export class Manager extends Component {
     //加载首页
     protected createPage() {
         const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
-        CommodityParticulars.parent = find('Canvas/Conten/Page');
+        CommodityParticulars.parent = find('Canvas/Content/Page');
 
     }
 
@@ -110,7 +115,7 @@ export class Manager extends Component {
         await this.uiView.loadView('Entry', "prefab/Entry", Prefab);
         const entryUI = this.uiView.getPrefabFromPool('Entry') as Node;
         entryUI.addComponent(entryUI.name);
-        entryUI.parent = find("Conten/Main", this.node);
+        entryUI.parent = find("Content/Main", this.node);
         entryUI.getComponent(Widget).updateAlignment();
     }
 }
