@@ -5331,7 +5331,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -497,
+      "y": -507,
       "z": 0
     },
     "_lrot": {
@@ -5440,10 +5440,10 @@
     },
     "_alignFlags": 20,
     "_target": null,
-    "_left": 0,
-    "_right": 0,
-    "_top": 0,
-    "_bottom": 110,
+    "_left": 161,
+    "_right": 161,
+    "_top": 1104,
+    "_bottom": 100,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
     "_isAbsLeft": true,
@@ -5452,8 +5452,8 @@
     "_isAbsBottom": true,
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
-    "_originalWidth": 0,
-    "_originalHeight": 0,
+    "_originalWidth": 398,
+    "_originalHeight": 66,
     "_alignMode": 2,
     "_lockFlags": 0,
     "_id": ""

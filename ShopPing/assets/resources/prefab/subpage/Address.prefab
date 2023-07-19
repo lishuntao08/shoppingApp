@@ -270,7 +270,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -318.5,
-      "y": 540.5,
+      "y": 570.5,
       "z": 0
     },
     "_lrot": {
@@ -381,7 +381,7 @@
     "_target": null,
     "_left": 30,
     "_right": 0,
-    "_top": 80,
+    "_top": 50,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
@@ -437,7 +437,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 539.8,
+      "y": 564.8,
       "z": 0
     },
     "_lrot": {
@@ -548,7 +548,7 @@
     "_target": null,
     "_left": 0,
     "_right": 0,
-    "_top": 75,
+    "_top": 50,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,

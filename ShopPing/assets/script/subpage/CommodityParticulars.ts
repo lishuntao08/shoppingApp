@@ -116,8 +116,9 @@ export class CommodityParticulars extends Component {
 
     //减少数量
     protected minusShopTouch(event: EventTouch) {
-        this.num -= 1;
-
+        if (this.num > 1) {
+            this.num -= 1;
+        }
     }
 
     //添加数量
