@@ -78,3 +78,17 @@ export class CocosTool {
 }
 
 
+Date.timeNow = function () {
+    return Math.floor(Date.now() / 1000);
+};
+/**@description 返回当前时间格式化后的字符串 */
+
+
+Date.format = function (format, date) {
+    if (date) {
+        return date.format(format);
+    } else {
+        let now = new Date();
+        return now.format(format);
+    }
+};

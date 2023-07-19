@@ -1,0 +1,255 @@
+/**@description Http相关枚举定义 */
+export namespace Http {
+    /**@description http错误类型 */
+    export enum ErrorType {
+        /**@description 错误的Url地地址*/
+        UrlError,
+        /**@description 请求超时 */
+        TimeOut,
+        /**@description 请求错误 */
+        RequestError,
+    }
+
+    /**@description http 请求类型 */
+    export enum Type {
+        POST = "POST",
+        GET = "GET",
+    }
+    /**@description http 错误 */
+    export interface Error {
+        type: ErrorType,
+        reason: any,
+    }
+}
+
+/**
+ * @description http网络请求
+ */
+
+import { sys } from "cc";
+import { DEBUG, JSB, PREVIEW } from "cc/env";
+
+class HttpPackageData {
+    data: any = null;
+    url: string = null!;
+    /**@description 超时设置 默认为10s*/
+    timeout: number = 10000;
+    /**@description 请求类型 默认为GET请求*/
+    type: Http.Type = Http.Type.GET;
+    /**@description 是否同步 */
+    async: boolean = true;
+    requestHeader: { name: string, value: string }[] | { name: string, value: string } | null = null;
+    /**@description 发送接口时，默认为false 仅浏览器端生效
+     * 自动附加当前时间的参数字段
+     * 但如果服务器做了接口参数效验，可能会导致接口无法通过服务器验证，返回错误数据
+     * @example 
+     * 请求地址为http:www.baidu.com 当isAutoAttachCurrentTime 为 true为
+     * 实际的请求接口为http:www.baidu.com?cur_loc_t=当前时间
+     * 请求地址为http:www.baidu.com?uid=123 当isAutoAttachCurrentTime 为 true为
+     * 实际的请求接口为http:www.baidu.com?uid=123&cur_loc_t=当前时间
+     *  */
+    isAutoAttachCurrentTime = false;
+    private _responseType: XMLHttpRequestResponseType = "";
+    public set responseType(type: XMLHttpRequestResponseType) {
+        this._responseType = type;
+    }
+    public get responseType() {
+        if (JSB) {
+            if (this._responseType == "") {
+                this._responseType = "text";
+            }
+        }
+        return this._responseType;
+    }
+}
+
+/**
+ * @description http 请求包
+ */
+export class HttpPackage {
+
+    /**@description 跨域代理 */
+    public static crossProxy: any = {};
+    /**@description 当前主机地址 */
+    public static location = { host: "", pathname: "", protocol: "" };
+
+    private _data: HttpPackageData = new HttpPackageData();
+    public set data(data: HttpPackageData) {
+        this._data = data;
+    }
+    public get data(): HttpPackageData {
+        return this._data;
+    }
+
+    private _params: Object = null!;
+    /**
+     * @description 传入的请求参数会拼在data.url 
+     * @example params = { a : 10 , b : 20 }
+     * 最终的url 为data.url?&a=10&b=20
+     */
+    public set params(value: Object) {
+        this._params = value;
+    }
+    public get params() {
+        return this._params;
+    }
+}
+
+export class HttpClient {
+   
+    protected crossProxy(url: string): string {
+        //浏览器，非调试模式下
+        if (sys.isBrowser && !PREVIEW && HttpPackage.crossProxy) {
+            let config = HttpPackage.crossProxy;
+            let location = HttpPackage.location;
+            let keys = Object.keys(config);
+            for (let i = 0; i < keys.length; i++) {
+                let key = keys[i];
+                let value = config[key];
+
+                if (url.indexOf(key) > -1) {
+                    if (value.protocol && value.api) {
+                        if (location.protocol != value.protocol) {
+                            //所有跨域的都从当前服务器的代理转发，把https也得转化成http:
+                            url = url.replace(value.protocol, location.protocol);
+                        }
+                        return url.replace(key, `${location.host}/${value.api}`);
+                    }
+                }
+            }
+            return url;
+        } else {
+            return url;
+        }
+    }
+
+    protected convertParams(url: string, params: Object): string {
+        if (params == null || params == undefined) {
+            return url;
+        }
+        let result = "&";
+        if (url.indexOf("?") < 0) {
+            result = "?";
+        }
+        let keys = Object.keys(params)
+        for (let i = 0; i < keys.length; i++) {
+            if (i == 0) {
+                result += `${keys[i]}=${(<any>params)[keys[i]]}`;
+            } else {
+                result += `&${keys[i]}=${(<any>params)[keys[i]]}`
+            }
+        }
+        result = url + result;
+        return result;
+    }
+
+    protected convertData(data: any) {
+        return JSON.stringify(data);
+    }
+
+    request(httpPackage: HttpPackage, cb?: (data: any) => void, errorcb?: (errorData: Http.Error) => void) {
+        // Manager.loading.show("");
+        let url = httpPackage.data.url;
+        if (!url) {
+            if (DEBUG) {
+                console.error(`reuqest url error`);
+            }
+            if (errorcb) errorcb({ type: Http.ErrorType.UrlError, reason: "url error" });
+            // Manager.loading.hide();
+            return;
+        }
+
+        let xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+                // Manager.loading.hide();
+                console.log("recv data is ", url);
+                if ((xhr.status >= 200 && xhr.status < 300)) {
+                    if (xhr.responseType == "arraybuffer" || xhr.responseType == "blob") {
+                        if (cb) cb(xhr.response);
+                    } else {
+                        if (DEBUG) console.error(`htpp res(${xhr.responseText})`);
+                        if (cb) cb(xhr.responseText);
+                    }
+                } else {
+                    let reason = `request error,code:${xhr.status}`;
+                    console.error(`request error status : ${xhr.status} url : ${url} `);
+                    if (errorcb) errorcb({ type: Http.ErrorType.RequestError, reason: reason });
+                }
+            }
+            else {
+                //cc.log(`readyState ${xhr.readyState}`);
+            }
+        };
+
+        xhr.responseType = httpPackage.data.responseType;
+
+        xhr.timeout = httpPackage.data.timeout;
+        xhr.ontimeout = () => {
+            // Manager.loading.hide();
+            xhr.abort();//网络超时，断开连接
+            if (DEBUG) console.warn(`request timeout : ${url}`);
+            if (errorcb) errorcb({ type: Http.ErrorType.TimeOut, reason: "connect time out" });
+        };
+
+        xhr.onerror = () => {
+            // Manager.loading.hide();
+            console.error(`request error : ${url} `);
+            if (errorcb) errorcb({ type: Http.ErrorType.RequestError, reason: "connect error" });
+        };
+
+        if (DEBUG) console.info(`[send http request] url : ${url} request type : ${httpPackage.data.type} , responseType : ${xhr.responseType}`);
+
+        url = this.crossProxy(url);
+        url = this.convertParams(url, httpPackage.params);
+
+        if (httpPackage.data.isAutoAttachCurrentTime) {
+            if (url.indexOf("?") >= 0) {
+                url = `${url}&cur_loc_t=${Date.timeNow()}`;
+            } else {
+                url = `${url}?cur_loc_t=${Date.timeNow()}`;
+            }
+        }
+
+        if (sys.isBrowser && !PREVIEW) {
+            if (DEBUG) console.info(`[send http request] corss prox url : ${url} request type : ${httpPackage.data.type} , responseType : ${xhr.responseType}`);
+        }
+
+        if (httpPackage.data.type === Http.Type.POST) {
+            xhr.open(Http.Type.POST, url, httpPackage.data.async);
+            if (httpPackage.data.requestHeader) {
+                if (httpPackage.data.requestHeader instanceof Array) {
+                    httpPackage.data.requestHeader.forEach((header) => {
+                        xhr.setRequestHeader(header.name, header.value);
+                    });
+                } else {
+                    let header: { name: string, value: string } = httpPackage.data.requestHeader;
+                    xhr.setRequestHeader(header.name, header.value);
+                }
+            }
+            else {
+                xhr.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
+                // xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                // xhr.setRequestHeader("Content-Type", "application/json");
+            }
+            let sendData = this.convertData(httpPackage.data.data);
+            xhr.send(sendData);
+            console.log("send data is ", url);
+        }
+        else {
+            xhr.open(Http.Type.GET, url, httpPackage.data.async);
+            if (httpPackage.data.requestHeader) {
+                if (httpPackage.data.requestHeader instanceof Array) {
+                    httpPackage.data.requestHeader.forEach((header) => {
+                        xhr.setRequestHeader(header.name, header.value);
+                    });
+                } else {
+                    let header: { name: string, value: string } = httpPackage.data.requestHeader;
+                    xhr.setRequestHeader(header.name, header.value);
+                }
+            }
+            console.log("send data is ", url);
+            xhr.send();
+        }
+    }
+}

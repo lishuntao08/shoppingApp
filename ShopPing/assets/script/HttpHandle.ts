@@ -1,0 +1,147 @@
+import { native, sys } from "cc";
+import { Http, HttpClient, HttpPackage } from "./pulic/HttpClient";
+import Toast from "./pulic/Toast";
+
+const HttpCnf = {
+    ipAddr: "https://www.hypergameclub.com:8003",
+    ipAddr2: "https://www.hypergameclub.com:8002",
+
+    defaultId: "shop_test1",
+    version: "9.9.9",
+
+    getDeviceId() {
+        if (sys.isNative) {
+            return native.reflection.callStaticMethod("com/cocos/game/AppActivity", "getAndroidID", "()Ljava/lang/String;");
+        } else {
+            return HttpCnf.defaultId;
+        }
+    }
+}
+
+export const HttpDefine = {
+    register: "/api/v1/auth/register",
+    login: "/api/v1/auth/login",
+
+    depositSucNotice: "/api/v1/cz/re/records/report",       //充值成功通知
+    deposit: "/api/v1/cz/re/newrecord",         //充值
+    depositRecord: "/api/v1/cz/re/records",     //充值记录
+
+}
+
+
+export class HttpHandle {
+    private static m_instance: HttpClient = null;
+    public static get Instance(): HttpClient {
+        if (this.m_instance == null) {
+            this.m_instance = new HttpClient();
+        }
+        return this.m_instance;
+    }
+
+    private _clien: HttpClient = null;
+    constructor() {
+        this._clien = new HttpClient();
+    }
+
+    private _userData: svrLoginData = null;
+    private _tableConfig: tableConfigData = null;
+
+
+    private setLoginData(data1) {
+        this._userData = data1;
+    }
+
+    public sendDebugReg(userName: string, pwd: string, cb: (isSec: boolean) => void) {//注册 
+        let msg = {
+            username: userName,
+            password: pwd,
+            regmac: HttpCnf.getDeviceId()
+        };
+
+        this.sendMsg(HttpDefine.register, msg, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                Toast.show("注册成功");
+            } else {
+                Toast.show(revData.msg ?? "code:" + revData.code);
+                cb(false);
+            }
+        })
+    }
+
+    public sendDebugLogin(userName: string, pwd: string, cb: (isSec: boolean) => void) {//注册号登录
+        let msg = {
+            username: userName,
+            password: pwd,
+            method: "username" // 设备信息
+        };
+        this.sendMsg(HttpDefine.login, msg, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                this.setLoginData(revData.data);
+                cb(true);
+            } else {
+                Toast.show(revData.msg ?? "code:" + revData.code);
+                cb(false);
+            }
+        })
+    }
+
+    public userDeposit(payType: string, amount: number, cb?: (data: any, isUpdatePayType: boolean) => void) {//购买
+        this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: amount }, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                cb && cb(revData.data.endpoint, false);
+            } else if (revData.code == 20400001) {
+                if (revData.data.options) {
+                    this._tableConfig.re.options = revData.data.options;
+                }
+                cb && cb("", true);
+            }
+            else {
+                Toast.show(revData.mgs ?? "system errror");
+            }
+        })
+    }
+
+    public userDepositRecord(page, cb?: (data: serverRecord[]) => void) {//购买记录
+        this.sendSafeBlanceMsg(HttpDefine.depositRecord, { page: page, size: 10 }, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                cb && cb(revData.data);
+            } else {
+                Toast.show(revData.mgs ?? "system errror");
+            }
+        })
+    }
+
+    private sendMsg(api: string, data: Object, cb?: (data: any) => void) {
+        let httpPackage = new HttpPackage();
+        httpPackage.data.url = HttpCnf.ipAddr + api;
+        httpPackage.data.type = Http.Type.POST;
+        httpPackage.data.requestHeader = [
+            { name: "Content-Type", value: "application/json; charset=utf-8" },
+            { name: "TX-Client-Version", value: HttpCnf.version }
+
+        ]
+        httpPackage.data.data = data;
+        this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+    }
+
+
+    private sendSafeBlanceMsg(api: string, data: Object, cb?: (data: any) => void) {
+        let httpPackage = new HttpPackage();
+        httpPackage.data.url = HttpCnf.ipAddr2 + api;
+        httpPackage.data.type = Http.Type.POST;
+        httpPackage.data.requestHeader = [
+            { name: "Content-Type", value: "application/json; charset=utf-8" },
+            { name: "TX-Client-Version", value: HttpCnf.version },
+            { name: "Authorization", value: "Bearer " + this._userData.access_token }
+        ]
+        httpPackage.data.data = data;
+        this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+    }
+
+}
+
+
