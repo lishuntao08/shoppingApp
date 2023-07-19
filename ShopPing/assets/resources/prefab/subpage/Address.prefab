@@ -1255,7 +1255,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "Number",
+    "_name": "PhoneNumber",
     "_objFlags": 0,
     "_parent": {
       "__id__": 36
@@ -1538,7 +1538,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "Address",
+    "_name": "Adress",
     "_objFlags": 0,
     "_parent": {
       "__id__": 35

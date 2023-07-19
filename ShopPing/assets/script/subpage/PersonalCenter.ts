@@ -1,4 +1,4 @@
-import { _decorator, Component, find, log, Node, Vec3, } from 'cc';
+import { _decorator, Component, EventTouch, find, log, Node, Vec3, } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 @ccclass('PersonalCenter')
@@ -34,8 +34,8 @@ export class PersonalCenter extends Component {
         });
     }
 
-    protected ordersTouch(TOUCH_END: any, ordersTouch: any, arg2: this) {
-        const nodeName = TOUCH_END.target.name;
+    protected ordersTouch(event: EventTouch) {
+        const nodeName = event.target.name;
         switch (nodeName) {
             case 'Pending':
                 this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
@@ -63,9 +63,9 @@ export class PersonalCenter extends Component {
         }
     }
 
-    protected otherTouch(TOUCH_END: any, ordersTouch: any, arg2: this) {
+    protected otherTouch(event: EventTouch) {
             
-        const nodeName = TOUCH_END.target.name;
+        const nodeName = event.target.name;
         switch (nodeName) {
             case 'Addresses':
                 log('Addresses');

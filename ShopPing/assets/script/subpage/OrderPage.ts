@@ -1,4 +1,4 @@
-import { _decorator, Component, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
@@ -82,7 +82,7 @@ export class OrderPage extends Component {
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
     }
-    protected returnPage (TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+    protected returnPage (event: EventTouch) {
         this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
             this.node.removeFromParent();
             find('Canvas').emit('PersonalCenter');

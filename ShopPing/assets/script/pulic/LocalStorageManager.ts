@@ -45,6 +45,20 @@ export class LocalStorageManager {
         return data;
     }
 
+    //GSC-------------------------------
+    addAddress(address: any) {
+        let addresses = this.getAddresses();
+        let isDuplicate = addresses.some((addr: any) => JSON.stringify(addr) === JSON.stringify(address));
+        if (!isDuplicate) {
+            addresses.push(address);
+            this.setItem('addresses', addresses);
+        }
+    }
+
+    getAddresses(): any[] {
+        return this.getItem('addresses') || [];
+    }
+
     //对外接口--------------------------------------
     public saveLocalAccountInfo(data: AccountInfo) {
         if (data == null) {

@@ -1,4 +1,4 @@
-import { _decorator, Component, find, Label, log, Node, NodeEventType, size, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
@@ -88,7 +88,7 @@ export class OrderPayment extends Component {
 
     }
 
-    protected submitOrderTouch (TOUCH_END: NodeEventType, submitOrderEnd: any, arg2: this) {
+    protected submitOrderTouch (event: EventTouch) {
         if(this.pitchOnBright.active){
             log('拉支付页面');
             // this.node.removeFromParent();
@@ -99,7 +99,7 @@ export class OrderPayment extends Component {
         
     }
 
-    protected pitchOnTouch (TOUCH_END: NodeEventType, pitchOnEnd: any, arg2: this) {
+    protected pitchOnTouch (event: EventTouch) {
         // this.pitchOn.active = false;
         this.pitchOnBright.active = !this.pitchOnBright.active;
         if(this.pitchOnBright.active){
@@ -107,13 +107,13 @@ export class OrderPayment extends Component {
         }
 
     }
-    protected addressPage (TOUCH_END: NodeEventType, addressPage: any, arg2: this) {
+    protected addressPage (event: EventTouch) {
         log('跳转地址页面');
         this.node.removeFromParent();
         find('Canvas').emit('Address');
     }
 
-    protected returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+    protected returnPage(event: EventTouch) {
         console.log('返回'); 
         this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
             this.node.removeFromParent();

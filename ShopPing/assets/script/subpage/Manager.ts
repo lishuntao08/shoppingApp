@@ -49,6 +49,7 @@ export class Manager extends Component {
         this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
+
     }
 
     protected eventListening() {
@@ -103,7 +104,6 @@ export class Manager extends Component {
             }
         });
     }
-
 
     //加载首页
     private async createEntry() {

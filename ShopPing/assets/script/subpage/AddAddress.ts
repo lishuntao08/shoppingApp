@@ -1,5 +1,7 @@
-import { _decorator, Component, EditBox, find, log, Node, NodeEventType, Vec3 } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Vec3 } from 'cc';
 import { Common } from '../common/Common';
+import LocalStorageManager from '../pulic/LocalStorageManager';
+
 const { ccclass, property } = _decorator;
 
 @ccclass('AddAddress')
@@ -15,9 +17,11 @@ export class AddAddress extends Component {
     protected save: Node;
     protected returnButton: Node;
     protected common: any;
+    protected localStorage: LocalStorageManager;
 
 
     protected onLoad(): void {
+        this.localStorage = LocalStorageManager.getInstance()
         this.common = Common.getInstance();
         //获取返回按钮
         this.returnButton = find('Return',this.node);
@@ -48,15 +52,15 @@ export class AddAddress extends Component {
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
     }
 
-    protected returnPage (TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+    protected returnPage (event: EventTouch) {
         this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
             this.node.removeFromParent();
             find('Canvas').emit('Address');
         })
     }
     
-    protected saveTouch (TOUCH_END: NodeEventType, saveTouch: any, arg2: this) {
-          // 验证必填字段是否有值
+    protected saveTouch (event: EventTouch) {
+        // 验证必填字段是否有值
         if (!this.fullName.getComponent(EditBox).string ||
             !this.streetAddress.getComponent(EditBox).string ||
             !this.postalCode.getComponent(EditBox).string ||
@@ -66,25 +70,23 @@ export class AddAddress extends Component {
             console.log('请填写所有必填字段');
             return;
         }
-
+    
         // 获取可选字段的值
         var optionalValue = this.optional.getComponent(EditBox).string || '';
-
+    
         // 保存各个字段的值
         var savedData = {
-            fullName: this.fullName.getComponent(EditBox).string,
-            streetAddress: this.streetAddress.getComponent(EditBox).string,
+            Name: this.fullName.getComponent(EditBox).string,
+            Adress: this.streetAddress.getComponent(EditBox).string,
             optional: optionalValue,
             postalCode: this.postalCode.getComponent(EditBox).string,
             city: this.city.getComponent(EditBox).string,
             provinceTerritory: this.provinceTerritory.getComponent(EditBox).string,
-            phoneNumber: this.phoneNumber.getComponent(EditBox).string
+            PhoneNumber: this.phoneNumber.getComponent(EditBox).string
         };
-
-        // 执行保存操作，例如将数据发送到服务器或保存到本地存储
-        console.log('保存信息', savedData);
+        //将地址信息存入本地
+        this.localStorage.addAddress(savedData);
     }
-
     update(deltaTime: number) {
         
     }

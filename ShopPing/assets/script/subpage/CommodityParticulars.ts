@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, find, Label, log, Node, NodeEventType, PageView, path, Sprite, UITransform } from 'cc';
+import { _decorator, Color, Component, EventTouch, find, Label, log, Node, NodeEventType, PageView, path, Sprite, UITransform } from 'cc';
 import { DataCofnig ,GoodTypesDes,TypesSize} from '../DataConfig';
 import { CocosTool } from '../pulic/CocosTool';
 import { Common } from '../common/Common';
@@ -84,7 +84,7 @@ export class CommodityParticulars extends Component {
             element.on(Node.EventType.TOUCH_END,this.selectSize,this);
         });
     }
-    protected shopOrderTouch(TOUCH_END: NodeEventType, shopOrderTouch: any, arg2: this) {
+    protected shopOrderTouch(event: EventTouch) {
         console.log(this.node.parent,'下单，跳转下单页面，若未登录则跳转登录页面');
         //存入尺码
         this.shopInfo.Size = this.size;
@@ -100,29 +100,29 @@ export class CommodityParticulars extends Component {
         
     }
     
-    protected returnPage(TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
+    protected returnPage(event: EventTouch) {
         console.log('返回');  
         this.node.removeFromParent();
         find('Canvas').emit('Login');      
     }
    
     //选择尺码
-    protected selectSize(e) {
+    protected selectSize(event: EventTouch) {
         this.shopSize.children.forEach(child => {
             child.children[0].active = false;
         });
-        e.target.children[0].active = true;
-        this.size = e.target.children[1].getComponent(Label).string;
+        event.target.children[0].active = true;
+        this.size = event.target.children[1].getComponent(Label).string;
     }
 
     //减少数量
-    protected minusShopTouch(TOUCH_END: NodeEventType, minusShopEnd: any, arg2: this) {
+    protected minusShopTouch(event: EventTouch) {
         this.num -= 1;
 
     }
 
     //添加数量
-    protected addShopTouch(TOUCH_END: NodeEventType, addShopEnd: any) {
+    protected addShopTouch(event: EventTouch) {
         this.num += 1;
 
         // this.ShopSum.getComponent(Label).string = b.toString();
