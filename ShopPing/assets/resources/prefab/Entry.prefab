@@ -7852,15 +7852,15 @@
     "_isAbsBottom": true,
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
-    "_originalWidth": 100,
-    "_originalHeight": 100,
+    "_originalWidth": 720,
+    "_originalHeight": 1126,
     "_alignMode": 2,
     "_lockFlags": 0,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "3eGN9EYJZE67tKxMdzJTdc"
+    "fileId": "38bUmIPBNBL5Xe4Htsc+e7"
   },
   {
     "__type__": "cc.PrefabInfo",
