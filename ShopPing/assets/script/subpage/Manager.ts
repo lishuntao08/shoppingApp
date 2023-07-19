@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { _decorator, Component, instantiate , Node, Prefab , log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget} from 'cc';
-=======
 import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget } from 'cc';
->>>>>>> a8f5daf48e1ae3350335b4b2647ce977583d11d3
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
@@ -26,18 +22,11 @@ export class Manager extends Component {
         this.scriptManagement = new ScriptManagement();
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
-<<<<<<< HEAD
-        
-        // this.createEntry();
-=======
-
         this.createEntry();
->>>>>>> a8f5daf48e1ae3350335b4b2647ce977583d11d3
     }
 
     protected async start() {
         //初始化游戏资源
-<<<<<<< HEAD
         // this.uiView.init();
         // //因为是异步所以延迟执行，防止资源未加载完成
         // setTimeout(() => {
@@ -49,8 +38,6 @@ export class Manager extends Component {
         // this.eventListening();
 
         //初始化游戏资源
-=======
->>>>>>> a8f5daf48e1ae3350335b4b2647ce977583d11d3
         await this.uiView.init();
         //加载登录页
         this.createPage();
@@ -126,17 +113,6 @@ export class Manager extends Component {
         entryUI.parent = find("Conten/Main", this.node);
         entryUI.getComponent(Widget).updateAlignment();
     }
-
-
-    //加载首页
-    private async createEntry() {
-        await this.uiView.loadView('Entry', "prefab/Entry", Prefab);
-        const entryUI = this.uiView.getPrefabFromPool('Entry') as Node;
-        entryUI.addComponent(entryUI.name);
-        entryUI.parent = find("Conten/Main", this.node);
-        entryUI.getComponent(Widget).updateAlignment();
-    }
-
 }
 
 
