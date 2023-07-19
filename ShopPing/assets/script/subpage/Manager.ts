@@ -46,9 +46,9 @@ export class Manager extends Component {
         //监听事件  控制页面展示
         this.eventListening();
 
-        this.scheduleOnce(() => {
-            Toast.show("1111111111111111");
-        }, 5);
+        // this.scheduleOnce(() => {
+        //     Toast.show("1111111111111111");
+        // }, 5);
 
     }
 
