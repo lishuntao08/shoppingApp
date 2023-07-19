@@ -1,4 +1,4 @@
-import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label } from 'cc';
+import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents } from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
@@ -79,6 +79,10 @@ export class Manager extends Component {
             const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
             this.common.playTweenAnimation(prefab, 0.2, { position: new Vec3(0, 0, 0) }, null, null, null)
             prefab.parent = find(nodePath, this.node);
+            let block = prefab.getComponent(BlockInputEvents);
+            if (!block) {
+                prefab.addComponent((BlockInputEvents));
+            }
             // let wid = prefab.getComponent(Widget);
             // if (wid) {
             //     wid.top = 0;
