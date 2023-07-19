@@ -1,4 +1,4 @@
-import { _decorator, Component, find, Label, log, Node, NodeEventType, size, Vec3 } from 'cc';
+import { _decorator, Component, find, Label, log, Node, NodeEventType, size, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
@@ -61,17 +61,18 @@ export class OrderPayment extends Component {
             log(e,'监听到了',this.shopMessage);
             for (let nodeName in e) {
                 if (nodeName !== 'sprites') {
+                    let label = find(nodeName, this.shopMessage).getComponent(Label);
                     if (nodeName === 'Money') {
                         let quantity = e.Number; // 获取数量属性
-                        log(quantity,'>>>>>>>>>>>>>>>>>>>')
-                        // let totalPrice = e[nodeName] * quantity;
-                        // find(nodeName, this.shopMessage).getComponent(Label).string = totalPrice.toString();
+                        let totalPrice = parseFloat(e[nodeName].substring(2)) * quantity;
+                        label.string = '₱ ' + totalPrice.toFixed(2);
+                    } else if (nodeName === 'Number') {
+                        label.string = 'X' + e[nodeName].toString();
                     } else {
-                        // find(nodeName, this.shopMessage).getComponent(Label).string = [nodeName].toString();
+                        label.string = e[nodeName].toString();
                     }
                 }
             }
-            
         })
     }
 
@@ -121,7 +122,9 @@ export class OrderPayment extends Component {
     }
 
     protected update(deltaTime: number) {
-        
+       
+        this.common.truncateText(this.shopMessage.getChildByName('ProductName'),40)
+
     }
 }
 

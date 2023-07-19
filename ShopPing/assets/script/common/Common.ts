@@ -1,4 +1,4 @@
-import { _decorator, Component, Prefab, resources, tween } from 'cc';
+import { _decorator, Component, Label, Prefab, resources, tween } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('Common')
@@ -49,6 +49,16 @@ export class Common extends Component {
             }
         })
       .start();
+    }
+
+    public truncateText(node: any, maxChars: number) {
+        let text = node.getComponent(Label).string;
+    
+        if (text.length > maxChars) {
+            text = text.substring(0, maxChars) + '...';
+        }
+    
+        node.getComponent(Label).string = text;
     }
 }
 

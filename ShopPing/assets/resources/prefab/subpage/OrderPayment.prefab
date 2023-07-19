@@ -1998,7 +1998,7 @@
     "_fontSize": 30,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
-    "_overflow": 3,
+    "_overflow": 1,
     "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -2123,7 +2123,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 120.1,
+      "width": 78.4,
       "height": 50.4
     },
     "_anchorPoint": {
@@ -2158,8 +2158,8 @@
       "b": 0,
       "a": 255
     },
-    "_string": "₱ 389.00",
-    "_horizontalAlign": 1,
+    "_string": "₱ 389",
+    "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
     "_fontSize": 30,
@@ -2194,7 +2194,7 @@
     },
     "_alignFlags": 12,
     "_target": null,
-    "_left": 40,
+    "_left": 60.849999999999994,
     "_right": 0,
     "_top": 0,
     "_bottom": 0,

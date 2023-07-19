@@ -23,7 +23,12 @@ export class Address extends Component {
     }
 
     protected onEnable(): void {
-       
+        log('1111111');
+        
+        
+    }
+    protected onDisable(): void {
+        // find('Canvas').off('AddAddressMesage');
         
     }
     
