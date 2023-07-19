@@ -1,4 +1,4 @@
-import { _decorator, Component, instantiate , Node, Prefab , log, EventTarget, find, View, tween, v3, Vec2, Vec3} from 'cc';
+import { _decorator, Component, instantiate , Node, Prefab , log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget} from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
@@ -6,8 +6,8 @@ import { Common } from '../common/Common';
 
 const { ccclass, property } = _decorator;
 
-@ccclass('Game')
-export class Game extends Component {
+@ccclass('Manager')
+export class Manager extends Component {
 
     protected eventTarget = new EventTarget();
     protected uiView: UiManager;
@@ -22,18 +22,27 @@ export class Game extends Component {
         this.scriptManagement = new ScriptManagement();
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
-
+        
+        // this.createEntry();
     }
 
-    protected start(): void{
+    protected async start() {
         //初始化游戏资源
-        this.uiView.init();
-        //因为是异步所以延迟执行，防止资源未加载完成
-        setTimeout(() => {
-            //加载登录页
-            this.createPage();
-            this.addAllViewScripts();
-        },1000)
+        // this.uiView.init();
+        // //因为是异步所以延迟执行，防止资源未加载完成
+        // setTimeout(() => {
+        //     //加载登录页
+        //     this.createPage();
+        //     this.addAllViewScripts();
+        // },1000)
+        // //监听事件  控制页面展示
+        // this.eventListening();
+
+        //初始化游戏资源
+        await this.uiView.init();
+        //加载登录页
+        this.createPage();
+        this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
 
@@ -92,9 +101,18 @@ export class Game extends Component {
       
     //加载首页
     protected createPage() {
-        const CommodityParticulars = this.uiView.getPrefabFromPool('PersonalCenter') as Node;
+        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
         CommodityParticulars.parent = find('Canvas/Conten/Page');
         
+    }
+
+    //加载首页
+    private async createEntry() {
+        await this.uiView.loadView('Entry', "prefab/Entry", Prefab);
+        const entryUI = this.uiView.getPrefabFromPool('Entry') as Node;
+        entryUI.addComponent(entryUI.name);
+        entryUI.parent = find("Conten/Main", this.node);
+        entryUI.getComponent(Widget).updateAlignment();
     }
 
 

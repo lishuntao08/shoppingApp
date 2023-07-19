@@ -1,5 +1,6 @@
 import { _decorator, Component, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
+import CommonData from '../common/CommonData';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPage')
@@ -24,11 +25,10 @@ export class OrderPage extends Component {
         this.orderFormMessage = find('ScrollView/view/content/Layout/GrayBackground',this.node);
         //获取订单页标题
         this.orderPageTitle = find('Title',this.node);
-
+        
     }
 
     protected onEnable(): void {
-        let common = Common.getInstance();
         //展示页面信息
         this.showInformation();
         //滚动条自适应
@@ -56,10 +56,15 @@ export class OrderPage extends Component {
             // parentNode.insertChild(clonedNode, originalIndex + index + 1);
         }
 
-        this.orderPageTitle.getComponent(Label).string = this.common.orderPageTitle;
+        
+        // find('Canvas').on('OrderPage', (event: any) => {
+        //     this.orderPageTitle.getComponent(Label).string = event;
+        //       log(event,'------------------')
+  
+        //   });
     }
     
-    selfAdaption () {
+    protected selfAdaption () {
         // 获取内容节点
         const contentNode = this.scrollView.getComponent(ScrollView).content;
         // 获取内容节点的子节点数量
@@ -74,10 +79,9 @@ export class OrderPage extends Component {
     }
     
     protected start() {
+
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
-        
-
     }
     protected returnPage (TOUCH_END: NodeEventType, returnPage: any, arg2: this) {
         this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{

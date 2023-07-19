@@ -1,7 +1,6 @@
 import { _decorator, Component, find, log, Node, Vec3, } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
-
 @ccclass('PersonalCenter')
 export class PersonalCenter extends Component {
 
