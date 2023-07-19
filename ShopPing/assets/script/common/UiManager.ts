@@ -72,7 +72,7 @@ export default class UiManager {
 
     // 根据名字获取节点池中的预制体
     public getPrefabFromPool(viewName){
-        console.log(this.viewPrefabs.has(viewName),'剩余视图')
+        // console.log(this.viewPrefabs.has(viewName),'剩余视图')
         //代码
         if (this.viewPrefabs.has(viewName)) {
             // 从对象池中获取对应名字的预制体实例
