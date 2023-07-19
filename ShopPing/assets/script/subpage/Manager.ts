@@ -1,4 +1,4 @@
-import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents } from 'cc';
+import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents, UIOpacity, EventTouch } from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
@@ -31,7 +31,7 @@ export class Manager extends Component {
         this.scriptManagement = new ScriptManagement();
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
-        // this.createEntry();
+        this.createEntry();
     }
 
     private checkAutoLogin() {
@@ -43,21 +43,12 @@ export class Manager extends Component {
         }
     }
 
-    
-    //加载首页
-    protected createPage() {
-        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
-        CommodityParticulars.parent = find('Canvas/Content/Page');
-
-    }
-
     protected async start() {
         //初始化游戏资源
         await this.uiView.init();
         this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
-        this.createPage();
 
     }
 
@@ -65,7 +56,7 @@ export class Manager extends Component {
         //频道      节点        路径            //隐藏Page节点或显示
         this.monitorMessage('AddAddress', 'AddAddress', 'Content/Page', true);
         this.monitorMessage('Address', 'Address', 'Content/Page', true);
-        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Content/Page', false);
+        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Content/Page', true);
         this.monitorMessage('Login', 'Login', 'Content/Page', true);
         this.monitorMessage('OrderPage', 'OrderPage', 'Content/Page', true);
         this.monitorMessage('OrderPayment', 'OrderPayment', 'Content/Page', true);
@@ -125,6 +116,7 @@ export class Manager extends Component {
         entryUI.addComponent(entryUI.name);
         entryUI.parent = find("Content/Main", this.node);
         entryUI.getComponent(Widget).updateAlignment();
+        this.onClickBackHome();
     }
 
     private initUIEvent() {
@@ -143,16 +135,32 @@ export class Manager extends Component {
             find("lay/Content", HeadNode).on(Node.EventType.TOUCH_END, this.onClickLogin, this);
         }
 
-        let FootNode = find("Content/Foot", this.node);
+        find("Content/Foot/HomePage", this.node).on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
+        find("Content/Foot/Personage", this.node).on(Node.EventType.TOUCH_END, this.onClickPersonalCenter, this);
     }
 
-    private onClickBackHome() {//回主页
+    private onClickBackHome(event: EventTouch = null) {//回主页
         this.pageNode.removeAllChildren();
 
-        this.mainNode.children[0].active = true;
-        for (let i = 1; i < this.mainNode.children.length; i++) {
-            this.mainNode.children[i].removeFromParent();
+        if (this.mainNode.children.length > 0) {
+            this.mainNode.children[0].active = true;
+            for (let i = 1; i < this.mainNode.children.length; i++) {
+                this.mainNode.children[i].removeFromParent();
+            }
         }
+
+        find("Content/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 255;
+        find("Content/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 180;
+    }
+
+    private onClickPersonalCenter(event: EventTouch = null) {//到用户中心
+        this.pageNode.removeAllChildren();
+
+        this.mainNode.children[0].active = false;
+        emitCanvasEvent("PersonalCenter");
+
+        find("Content/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 180;
+        find("Content/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 255;
     }
 
     private onClickOpenIM() {//打开IM

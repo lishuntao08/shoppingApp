@@ -2,6 +2,7 @@ import { _decorator, Component, find, Label, Node, Sprite } from 'cc';
 import { TableViewCell } from '../pulic/TableView/TableViewCell';
 import { DataCofnig, GoodTypesDes } from '../DataConfig';
 import { CocosTool } from '../pulic/CocosTool';
+import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
 
@@ -44,7 +45,11 @@ export class MyCell extends TableViewCell {
         let Lab = find("name", this.item1Node).getComponent(Label);
         CocosTool.Instance.limitString(Lab, dataCnf.name, 280);
         find("prc", this.item1Node).getComponent(Label).string = "₱ " + dataCnf.prc;
+        console.log("------------>", dataCnf.id, "-=====", dataCnf.prc);
         this.item1Node.active = true;
+        let btnNode = find("btn", this.item1Node);
+        btnNode.off(Node.EventType.TOUCH_END);
+        btnNode.on(Node.EventType.TOUCH_END, () => { this.openUI(dataCnf.id); }, this);
     }
 
     private async setItem2Info(dataIndex: number) {
@@ -57,6 +62,14 @@ export class MyCell extends TableViewCell {
         CocosTool.Instance.limitString(Lab, dataCnf.name, 280);
         find("prc", this.item2Node).getComponent(Label).string = "₱ " + dataCnf.prc;
         this.item2Node.active = true;
+        let btnNode = find("btn", this.item2Node);
+        btnNode.off(Node.EventType.TOUCH_END);
+        btnNode.on(Node.EventType.TOUCH_END, () => { this.openUI(dataCnf.id); }, this);
+    }
+
+    private openUI(id: number) {
+        Common.getInstance().CurGoodId = id;
+        emitCanvasEvent('CommodityParticulars');
     }
 }
 

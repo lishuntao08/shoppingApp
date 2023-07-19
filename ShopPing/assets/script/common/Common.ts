@@ -1,8 +1,13 @@
-import { _decorator, Component, Label, Prefab, resources, tween } from 'cc';
-const { ccclass, property } = _decorator;
+import { _decorator, Label, resources, tween } from 'cc';
+export class Common {
 
-@ccclass('Common')
-export class Common extends Component {
+    private _curGoodId: number = -1;
+    get CurGoodId() {
+        return this._curGoodId;
+    }
+    set CurGoodId(v: number) {
+        this._curGoodId = v;
+    }
 
     private static instance: Common; // 全局类的唯一实例
 
@@ -21,13 +26,13 @@ export class Common extends Component {
     * @param type 资源类型
     * @param callback 回调函数
     */
-    public load_res(url:string,type:any,callback?: { (value: any): void; (value: any): void; (arg0: any): void; }){
+    public load_res(url: string, type: any, callback?: { (value: any): void; (value: any): void; (arg0: any): void; }) {
         return new Promise((resolve, reject) => {
-            resources.load(url, type,(err, res:any) => {
+            resources.load(url, type, (err, res: any) => {
                 if (err) {
                     reject(err);
                 } else {
-                    if(callback){
+                    if (callback) {
                         callback(res);
                     }
                     resolve(res);
@@ -37,27 +42,27 @@ export class Common extends Component {
     }
 
     // 封装 Tween 动画的函数 
-    public playTweenAnimation(node, duration: number, targetProps: any, delay?: number,durationTwo?:number,targetPropsTwo?:any, callback?: Function) {
-        console.log(node,targetProps)
+    public playTweenAnimation(node, duration: number, targetProps: any, delay?: number, durationTwo?: number, targetPropsTwo?: any, callback?: Function) {
+        console.log(node, targetProps)
         tween(node)
-        .to(duration, targetProps)
-        .delay(delay)
-        .to(durationTwo, targetPropsTwo)
-        .call(() => {
-            if (callback) {
-                callback();
-            }
-        })
-      .start();
+            .to(duration, targetProps)
+            .delay(delay)
+            .to(durationTwo, targetPropsTwo)
+            .call(() => {
+                if (callback) {
+                    callback();
+                }
+            })
+            .start();
     }
 
     public truncateText(node: any, maxChars: number) {
         let text = node.getComponent(Label).string;
-    
+
         if (text.length > maxChars) {
             text = text.substring(0, maxChars) + '...';
         }
-    
+
         node.getComponent(Label).string = text;
     }
 }
