@@ -24,7 +24,7 @@ export class Address extends Component {
         //获取选择地址列表
         this.addressList = find('Layout',this.node);
         //获取删除地址按钮
-        this.delAddress = find('Layout/GrayBackground/Delete',this.node);
+        // this.delAddress = find('Layout/GrayBackground',this.node);
 
     }
 
@@ -34,12 +34,17 @@ export class Address extends Component {
     protected showInformation() {
         let addressInfo = this.localStorage.getAddresses();
         for(let i = 0; i < addressInfo.length; i++) {
-             // 克隆节点
-             const clonedNode = instantiate(this.addressList.children[0]);
-             // 设置克隆节点的位置和父节点
-             clonedNode.parent = this.addressList;
-             Object.keys(addressInfo[i]).forEach(key => {
-
+            let clonedNode;
+            // 如果子节点数量足够，直接使用现有节点
+            if (i < this.addressList.children.length) {
+                clonedNode = this.addressList.children[i];
+            } else {
+                // 克隆节点
+                clonedNode = instantiate(this.addressList.children[0]);
+                // 设置克隆节点的位置和父节点
+                clonedNode.parent = this.addressList;
+            }
+            Object.keys(addressInfo[i]).forEach(key => {
                 let nodeKey = key === 'Adress' ? key : 'icon/' + key;
                 let node = find(nodeKey, clonedNode);
                 if(node && node.getComponent(Label)) {
@@ -60,9 +65,11 @@ export class Address extends Component {
         //注册新增地址按钮事件
         this.addAddressButton.on(Node.EventType.TOUCH_END,this.addAddressTouch,this);
         //注册删除地址事件
-        this.delAddress.on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
+        // this.delAddress.on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
         this.addressList.children.forEach(element => {
             element.on(Node.EventType.TOUCH_END,this.selectAddressTouch,this);
+            element.getChildByName('Delete').on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
+
         });
 
         // this.showInformation();
@@ -72,6 +79,7 @@ export class Address extends Component {
     //删除地址
     protected delAddressTouch(event: EventTouch) {
         event.propagationStopped = true;
+        event.target.parent.destroy();
 
         log('删除地址');
     }

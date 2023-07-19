@@ -59,6 +59,15 @@ export class LocalStorageManager {
         return this.getItem('addresses') || [];
     }
 
+    removeAddressByIndex(index: number) {
+        let addresses = this.getAddresses();
+        if (index >= 0 && index < addresses.length) {
+            addresses.splice(index, 1);
+            this.setItem('addresses', addresses);
+        }
+    }
+    
+
     //对外接口--------------------------------------
     public saveLocalAccountInfo(data: AccountInfo) {
         if (data == null) {

@@ -31,7 +31,7 @@ export class Manager extends Component {
         this.scriptManagement = new ScriptManagement();
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
-        this.createEntry();
+        // this.createEntry();
     }
 
     private checkAutoLogin() {
@@ -43,12 +43,21 @@ export class Manager extends Component {
         }
     }
 
+    
+    //加载首页
+    protected createPage() {
+        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
+        CommodityParticulars.parent = find('Canvas/Content/Page');
+
+    }
+
     protected async start() {
         //初始化游戏资源
         await this.uiView.init();
         this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
+        this.createPage();
 
     }
 

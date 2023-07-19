@@ -207,7 +207,7 @@
     "__prefab": {
       "__id__": 8
     },
-    "_alignFlags": 18,
+    "_alignFlags": 21,
     "_target": null,
     "_left": 0,
     "_right": 0,
@@ -222,7 +222,7 @@
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
     "_originalWidth": 0,
-    "_originalHeight": 0,
+    "_originalHeight": 1280,
     "_alignMode": 2,
     "_lockFlags": 0,
     "_id": ""
@@ -3463,7 +3463,7 @@
     "__prefab": {
       "__id__": 165
     },
-    "_alignFlags": 17,
+    "_alignFlags": 21,
     "_target": null,
     "_left": 0,
     "_right": 0,
@@ -3478,7 +3478,7 @@
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
     "_originalWidth": 0,
-    "_originalHeight": 0,
+    "_originalHeight": 1280,
     "_alignMode": 2,
     "_lockFlags": 0,
     "_id": ""
