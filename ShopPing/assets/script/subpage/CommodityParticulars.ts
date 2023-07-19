@@ -1,6 +1,7 @@
 import { _decorator, Color, Component, find, Label, log, Node, NodeEventType, PageView, path, Sprite, UITransform } from 'cc';
 import { DataCofnig ,GoodTypesDes,TypesSize} from '../DataConfig';
 import { CocosTool } from '../pulic/CocosTool';
+import { Common } from '../common/Common';
 
 const { ccclass, property } = _decorator;
 
@@ -29,8 +30,10 @@ export class CommodityParticulars extends Component {
     protected size :string = 'S';
     //商品信息
     protected shopInfo: any;
+    protected common: Common;
 
     protected onLoad(): void {
+        this.common = Common.getInstance();
         //获取轮播图
         this.pageView = find('PageView',this.node);
         //获取商品标题
@@ -183,6 +186,7 @@ export class CommodityParticulars extends Component {
     update(deltaTime: number) {
         //展示
         this.shopSum.getComponent(Label).string = this.num.toString();
+        this.common.truncateText(this.shopTitle,100)
 
         
     }
