@@ -1,4 +1,7 @@
-import { _decorator, Component, EditBox, find, log, Node, NodeEventType, } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, } from 'cc';
+import Toast from '../pulic/Toast';
+import { HttpHandle } from '../HttpHandle';
+import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('Login')
@@ -7,61 +10,67 @@ export class Login extends Component {
     protected returnButton: Node;
     protected loginButton: Node;
     protected registerButton: Node;
-    
+
     protected onLoad(): void {
         //获取返回按钮
-        this.returnButton = find('Return',this.node);
+        this.returnButton = find('Return', this.node);
         //获取注册按钮
-        this.loginButton = find('BackGround/SignIn',this.node);
+        this.loginButton = find('BackGround/SignIn', this.node);
         //获取登录按钮
-        this.registerButton = find('Login',this.node);
+        this.registerButton = find('Login', this.node);
 
+        let info = LocalStorageManager.getInstance().getLocalAccountInfo();
+        find('BackGround/AccountInput', this.node).getComponent(EditBox).string = info.userName;
+        find('BackGround/PassWordInput', this.node).getComponent(EditBox).string = info.passward;
     }
-    
-    protected start():void {
+
+    protected start(): void {
 
         //左上角返回
-        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this)
+        this.returnButton.on(Node.EventType.TOUCH_END, this.returnPage, this)
         //注册
-        this.loginButton.on(Node.EventType.TOUCH_END,this.register,this)
+        this.loginButton.on(Node.EventType.TOUCH_END, this.register, this)
         //登录按钮
-        this.registerButton.on(Node.EventType.TOUCH_END,this.login,this)
+        this.registerButton.on(Node.EventType.TOUCH_END, this.login, this)
 
     }
-  
+
     //返回
-    protected returnPage(TOUCH_END: NodeEventType, ReturnEnd: any) {
+    private returnPage(event: EventTouch) {
         console.log('返回');
+        this.node.removeFromParent();
     }
 
     //登录
-    protected login(TOUCH_END: NodeEventType, ReturnEnd: any) {
-        const account = find('BackGround/AccountInput',this.node).getComponent(EditBox).string;
-        const passWord = find('BackGround/PassWordInput',this.node).getComponent(EditBox).string;
+    private login(event: EventTouch) {
+        const account = find('BackGround/AccountInput', this.node).getComponent(EditBox).string;
+        const passWord = find('BackGround/PassWordInput', this.node).getComponent(EditBox).string;
 
         if (account === "" || passWord === "") {
-            // 账号或密码为空，显示弹窗提示
-            log("请输入账号和密码");
+            // 账号或密码为空，显示弹窗提示            
+            Toast.show("Please enter the correct account password");
         } else {
             // 进行登录逻辑
-            if (account === "admin" && passWord === "123456") {
-                log("登录成功");
-            } else {
-                log("账号或密码错误");
-            }
+            HttpHandle.Instance.sendDebugLogin(account, passWord, (isSucc: boolean) => {
+                if (isSucc) {
+                    emitCanvasEvent("eventUpdateHeadContent");
+                    let info = LocalStorageManager.getInstance().getLocalAccountInfo();
+                    info.isAutoLgin = true;
+                    info.userName = account;
+                    info.passward = passWord;
+                    LocalStorageManager.getInstance().saveLocalAccountInfo(info);
+                    this.node.removeFromParent();
+                }
+            });
         }
 
     }
 
     //注册
-    protected register(TOUCH_END: NodeEventType, ReturnEnd: any) {
+    private register(event: EventTouch) {
         //发送注册事件
         this.node.removeFromParent();
-        find('Canvas').emit('Register')
-    }
-
-    protected update(deltaTime: number) {
-        
+        emitCanvasEvent('Register');        
     }
 }
 

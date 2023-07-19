@@ -3,8 +3,10 @@ import { Http, HttpClient, HttpPackage } from "./pulic/HttpClient";
 import Toast from "./pulic/Toast";
 
 const HttpCnf = {
-    ipAddr: "https://www.hypergameclub.com:8003",
-    ipAddr2: "https://www.hypergameclub.com:8002",
+    // ipAddr: "https://www.hypergameclub.com:8003",
+    // ipAddr2: "https://www.hypergameclub.com:8002",
+    ipAddr: "http://123.57.217.78:8003",
+    ipAddr2: "http://123.57.217.78:8002",
 
     defaultId: "shop_test1",
     version: "9.9.9",
@@ -30,10 +32,10 @@ export const HttpDefine = {
 
 
 export class HttpHandle {
-    private static m_instance: HttpClient = null;
-    public static get Instance(): HttpClient {
+    private static m_instance: HttpHandle = null;
+    public static get Instance(): HttpHandle {
         if (this.m_instance == null) {
-            this.m_instance = new HttpClient();
+            this.m_instance = new HttpHandle();
         }
         return this.m_instance;
     }
@@ -67,7 +69,8 @@ export class HttpHandle {
         this.sendMsg(HttpDefine.register, msg, (data) => {
             let revData = JSON.parse(data);
             if (revData.code == 0) {
-                Toast.show("注册成功");
+                Toast.show("reg success");
+                cb(true);
             } else {
                 Toast.show(revData.msg ?? "code:" + revData.code);
                 cb(false);

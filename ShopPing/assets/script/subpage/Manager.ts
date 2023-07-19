@@ -1,9 +1,10 @@
-import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget } from 'cc';
+import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label } from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
 import { Common } from '../common/Common';
-import Toast from '../pulic/Toast';
+import { HttpHandle } from '../HttpHandle';
+import LocalStorageManager from '../pulic/LocalStorageManager';
 
 const { ccclass, property } = _decorator;
 
@@ -16,7 +17,14 @@ export class Manager extends Component {
     protected alertManagers: AlertManagers;
     protected common: Common;
 
+    private mainNode: Node = null;
+    private pageNode: Node = null;
+
     protected onLoad(): void {
+        this.mainNode = find("Content/Main", this.node);
+        this.pageNode = find("Content/Page", this.node);
+
+        this.checkAutoLogin();
         //加载子模块  视图
         this.uiView = UiManager.getInstance();
         //加载脚本
@@ -26,37 +34,28 @@ export class Manager extends Component {
         this.createEntry();
     }
 
+    private checkAutoLogin() {
+        let info = LocalStorageManager.getInstance().getLocalAccountInfo();
+        if (info.isAutoLgin && info.userName != "" && info.passward != "") {
+            HttpHandle.Instance.sendDebugLogin(info.userName, info.passward, this.initUIEvent.bind(this))
+        } else {
+            this.initUIEvent();
+        }
+    }
+
     protected async start() {
         //初始化游戏资源
-        // this.uiView.init();
-        // //因为是异步所以延迟执行，防止资源未加载完成
-        // setTimeout(() => {
-        //     //加载登录页
-        //     this.createPage();
-        //     this.addAllViewScripts();
-        // },1000)
-        // //监听事件  控制页面展示
-        // this.eventListening();
-
-        //初始化游戏资源
         await this.uiView.init();
-        //加载登录页
-        // this.createPage();
         this.addAllViewScripts();
         //监听事件  控制页面展示
         this.eventListening();
-
-        // this.scheduleOnce(() => {
-        //     Toast.show("1111111111111111");
-        // }, 5);
-
     }
 
     protected eventListening() {
         //频道      节点        路径            //隐藏Page节点或显示
         this.monitorMessage('AddAddress', 'AddAddress', 'Content/Page', true);
         this.monitorMessage('Address', 'Address', 'Content/Page', true);
-        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Content/Main', false);
+        this.monitorMessage('CommodityParticulars', 'CommodityParticulars', 'Content/Page', false);
         this.monitorMessage('Login', 'Login', 'Content/Page', true);
         this.monitorMessage('OrderPage', 'OrderPage', 'Content/Page', true);
         this.monitorMessage('OrderPayment', 'OrderPayment', 'Content/Page', true);
@@ -79,6 +78,12 @@ export class Manager extends Component {
             const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
             this.common.playTweenAnimation(prefab, 0.2, { position: new Vec3(0, 0, 0) }, null, null, null)
             prefab.parent = find(nodePath, this.node);
+            // let wid = prefab.getComponent(Widget);
+            // if (wid) {
+            //     wid.top = 0;
+            //     wid.bottom = 0;
+            //     wid.updateAlignment();
+            // }
             //加弹出动画
             //   this.showPopup(prefab, animationTime, maskNodeFlag, popupType);
             // log(event,'------------------')
@@ -89,7 +94,6 @@ export class Manager extends Component {
 
     // 给所有视图添加脚本
     protected addAllViewScripts() {
-
         this.uiView.viewPrefabs.forEach((node, viewName) => {
             const scriptName = viewName;
             const scriptComponent = this.scriptManagement.scriptDict.get(scriptName);
@@ -101,15 +105,6 @@ export class Manager extends Component {
     }
 
 
-
-
-    //加载首页
-    protected createPage() {
-        const CommodityParticulars = this.uiView.getPrefabFromPool('CommodityParticulars') as Node;
-        CommodityParticulars.parent = find('Canvas/Content/Page');
-
-    }
-
     //加载首页
     private async createEntry() {
         await this.uiView.loadView('Entry', "prefab/Entry", Prefab);
@@ -118,6 +113,58 @@ export class Manager extends Component {
         entryUI.parent = find("Content/Main", this.node);
         entryUI.getComponent(Widget).updateAlignment();
     }
+
+    private initUIEvent() {
+        this.node.on("eventCleanAllPage", this.eventCleanAllPage, this);
+        this.node.on("eventUpdateHeadContent", this.eventUpdateHeadContent, this);
+
+        this.eventUpdateHeadContent();
+
+        let HeadNode = find("Content/Head", this.node);
+        let WebName = find("WebName", HeadNode);
+        WebName.getComponent(Label).string = "ChicCloset";
+        WebName.on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
+        find("lay/CustomerService", HeadNode).on(Node.EventType.TOUCH_END, this.onClickOpenIM, this);
+
+        if (!HttpHandle.Instance.UserData) {
+            find("lay/Content", HeadNode).on(Node.EventType.TOUCH_END, this.onClickLogin, this);
+        }
+
+        let FootNode = find("Content/Foot", this.node);
+    }
+
+    private onClickBackHome() {//回主页
+        this.pageNode.removeAllChildren();
+
+        this.mainNode.children[0].active = true;
+        for (let i = 1; i < this.mainNode.children.length; i++) {
+            this.mainNode.children[i].removeFromParent();
+        }
+    }
+
+    private onClickOpenIM() {//打开IM
+
+    }
+
+    private onClickLogin() {//打开登录
+        emitCanvasEvent("Login");
+    }
+
+    private eventCleanAllPage() {
+        this.pageNode.removeAllChildren();
+    }
+
+    private eventUpdateHeadContent() {
+        let lab = find("Content/Head/lay/Content", this.node).getComponent(Label);
+        if (HttpHandle.Instance.UserData) {
+            lab.string = HttpHandle.Instance.UserData.nick_name;
+        } else {
+            lab.string = "Log in";
+        }
+    }
 }
 
-
+window.emitCanvasEvent = function () {
+    //向自己封闭的管理器中也分发
+    find("Canvas").emit(arguments[0]);
+}

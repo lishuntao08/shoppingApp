@@ -168,7 +168,7 @@ export class HttpClient {
                     if (xhr.responseType == "arraybuffer" || xhr.responseType == "blob") {
                         if (cb) cb(xhr.response);
                     } else {
-                        if (DEBUG) console.error(`htpp res(${xhr.responseText})`);
+                        if (DEBUG) console.log(`htpp res(${xhr.responseText})`);
                         if (cb) cb(xhr.responseText);
                     }
                 } else {
