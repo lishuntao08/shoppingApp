@@ -44,7 +44,13 @@ export class HttpHandle {
     }
 
     private _userData: svrLoginData = null;
+    public get UserData() {
+        return this._userData;
+    }
     private _tableConfig: tableConfigData = null;
+    public get SvrTableConfig() {
+        return this._tableConfig;
+    }
 
 
     private setLoginData(data1) {
