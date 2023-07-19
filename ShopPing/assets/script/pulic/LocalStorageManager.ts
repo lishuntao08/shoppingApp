@@ -1,39 +1,70 @@
-import { _decorator, Component, Node } from 'cc';
+import { _decorator, Component, Node, sys } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('LocalStorageManager')
 export class LocalStorageManager {
-    
+
     private static instance: LocalStorageManager;
-  
+
     private constructor() {
 
     }
-    
+
     public static getInstance(): LocalStorageManager {
         if (!LocalStorageManager.instance) {
-        LocalStorageManager.instance = new LocalStorageManager();
+            LocalStorageManager.instance = new LocalStorageManager();
         }
         return LocalStorageManager.instance;
     }
-    
+
     public setItem(key: string, value: any): void {
         localStorage.setItem(key, JSON.stringify(value));
     }
-    
+
     public getItem(key: string): any {
         const value = localStorage.getItem(key);
         return value ? JSON.parse(value) : null;
     }
-    
+
     public removeItem(key: string): void {
         localStorage.removeItem(key);
     }
-    
+
     public clear(): void {
         localStorage.clear();
     }
 
+
+    private getParseJson(data, comData: {}) {
+        data = JSON.parse(data);
+        for (let key in comData) {
+            if (data[key] == null) {
+                data[key] = comData[key];
+            }
+        }
+        return data;
+    }
+
+    //对外接口--------------------------------------
+    public saveLocalAccountInfo(data: AccountInfo) {
+        if (data == null) {
+            sys.localStorage.removeItem("accountInfo");
+            return;
+        }
+        sys.localStorage.setItem("accountInfo", JSON.stringify(data));
+    }
+
+    public getLocalAccountInfo(): AccountInfo {
+        let data = sys.localStorage.getItem("accountInfo");
+        let data1 = data ? this.getParseJson(data, new AccountInfo()) : new AccountInfo();
+        return data1;
+    }
+}
+
+export class AccountInfo {
+    public userName: string = "";
+    public passward: string = "";
+    public isAutoLgin: boolean = false;
 }
 
 export default LocalStorageManager;
