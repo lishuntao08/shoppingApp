@@ -1,6 +1,5 @@
 import { _decorator, Component, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
-import CommonData from '../common/CommonData';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPage')

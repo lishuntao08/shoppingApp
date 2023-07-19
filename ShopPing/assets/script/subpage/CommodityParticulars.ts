@@ -26,7 +26,9 @@ export class CommodityParticulars extends Component {
     protected returnButton: Node;
 
     //当前选择的尺码
-    protected size :string = '';
+    protected size :string = 'S';
+    //商品信息
+    protected shopInfo: any;
 
     protected onLoad(): void {
         //获取轮播图
@@ -81,10 +83,17 @@ export class CommodityParticulars extends Component {
     }
     protected shopOrderTouch(TOUCH_END: NodeEventType, shopOrderTouch: any, arg2: this) {
         console.log(this.node.parent,'下单，跳转下单页面，若未登录则跳转登录页面');
+        //存入尺码
+        this.shopInfo.Size = this.size;
+        //存入数量
+        this.shopInfo.Number = this.num;
+        log(this.shopInfo,'商品信息');
 
-        
         this.node.removeFromParent();
         find('Canvas').emit('OrderPayment');
+        //传入信息
+        find('Canvas').emit('OrderPaymentMesage',this.shopInfo);
+
         
     }
     
@@ -148,6 +157,13 @@ export class CommodityParticulars extends Component {
         let promises = paths.map(path => CocosTool.Instance.asyncLoadSprites(path));
         let sprites = await Promise.all(promises);
 
+        // 创建一个新的对象并存入信息
+        this.shopInfo = {
+            ProductName: shopMesage.name,
+            Money: '₱ ' + shopMesage.prc.toString(),
+            sprites: sprites
+        };
+
         this.shopTitle.getComponent(Label).string = shopMesage.name;
         this.shopContent.getComponent(Label).string = shopMesage.info;
         this.shopMoney.getComponent(Label).string = '₱ ' + shopMesage.prc.toString();
@@ -162,9 +178,6 @@ export class CommodityParticulars extends Component {
                 childNode.parent.active = false; // 将剩余的子节点的 active 属性设为 false
             }
         }
-
-
-
     }
     
     update(deltaTime: number) {

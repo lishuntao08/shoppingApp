@@ -1,4 +1,4 @@
-import { _decorator, Component, find, log, Node, NodeEventType, Vec3 } from 'cc';
+import { _decorator, Component, find, Label, log, Node, NodeEventType, size, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 const { ccclass, property } = _decorator;
 
@@ -47,12 +47,32 @@ export class OrderPayment extends Component {
     protected onEnable(): void {
         //展示页面信息
         this.showInformation();
-        log(this.shopMessage,'000000000000000000000')
+        // log(this.shopMessage,'000000000000000000000')
 
     }
 
+    protected onDisable() {
+        find('Canvas').off('OrderPaymentMesage');
+    }
+    
     protected showInformation() {
-        log('展示页面信息，全局变量，或者事件监听');
+        // log('展示页面信息，全局变量，或者事件监听');
+        find('Canvas').on('OrderPaymentMesage',(e)=>{
+            log(e,'监听到了',this.shopMessage);
+            for (let nodeName in e) {
+                if (nodeName !== 'sprites') {
+                    if (nodeName === 'Money') {
+                        let quantity = e.Number; // 获取数量属性
+                        log(quantity,'>>>>>>>>>>>>>>>>>>>')
+                        // let totalPrice = e[nodeName] * quantity;
+                        // find(nodeName, this.shopMessage).getComponent(Label).string = totalPrice.toString();
+                    } else {
+                        // find(nodeName, this.shopMessage).getComponent(Label).string = [nodeName].toString();
+                    }
+                }
+            }
+            
+        })
     }
 
     protected start() {
