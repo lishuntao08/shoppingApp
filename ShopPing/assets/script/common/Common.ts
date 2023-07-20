@@ -9,6 +9,16 @@ export class Common {
         this._curGoodId = v;
     }
 
+     //下单页地址信息
+    private _addressInfoData: object = {};
+
+    get AdressInfoData() {
+        return this._addressInfoData;
+    }
+    set AddressInfoData(data: object) {
+        this._addressInfoData = data;
+    }
+
     private static instance: Common; // 全局类的唯一实例
 
     /**
