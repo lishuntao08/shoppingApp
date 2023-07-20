@@ -28,6 +28,8 @@ export const HttpDefine = {
     deposit: "/api/v1/cz/re/newrecord",         //充值
     depositRecord: "/api/v1/cz/re/records",     //充值记录
 
+    platform: "/api/v1/platform/info",              //平台接口
+
 }
 
 
@@ -52,6 +54,10 @@ export class HttpHandle {
     private _tableConfig: tableConfigData = null;
     public get SvrTableConfig() {
         return this._tableConfig;
+    }
+
+    public loginOutClearData() {
+        this._userData = null;
     }
 
 
@@ -123,6 +129,19 @@ export class HttpHandle {
             }
         })
     }
+
+    //获取配置数据
+    public sendPlatformMsg(cb: () => void = null) {
+        this.sendMsg(HttpDefine.platform, { options: ["im"] }, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                this._tableConfig = {} as tableConfigData;
+                this._tableConfig.im = revData.data.im;
+            }
+            cb && cb();
+        })
+    }
+
 
     private sendMsg(api: string, data: Object, cb?: (data: any) => void) {
         let httpPackage = new HttpPackage();

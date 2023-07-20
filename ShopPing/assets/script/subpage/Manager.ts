@@ -1,15 +1,18 @@
-import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents, UIOpacity, EventTouch } from 'cc';
+import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents, UIOpacity, EventTouch, sys } from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';
 import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
+import Toast from '../pulic/Toast';
 
 const { ccclass, property } = _decorator;
 
 @ccclass('Manager')
 export class Manager extends Component {
+
+    public static Instance: Manager = null;
 
     protected eventTarget = new EventTarget();
     protected uiView: UiManager;
@@ -32,15 +35,17 @@ export class Manager extends Component {
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
         this.createEntry();
+        Manager.Instance = this;
     }
 
     private checkAutoLogin() {
         let info = LocalStorageManager.getInstance().getLocalAccountInfo();
         if (info.isAutoLgin && info.userName != "" && info.passward != "") {
-            HttpHandle.Instance.sendDebugLogin(info.userName, info.passward, this.initUIEvent.bind(this))
+            HttpHandle.Instance.sendDebugLogin(info.userName, info.passward, this.initUIEvent.bind(this));
         } else {
             this.initUIEvent();
         }
+        HttpHandle.Instance.sendPlatformMsg();
     }
 
     protected async start() {
@@ -52,7 +57,7 @@ export class Manager extends Component {
 
     }
 
-    protected eventListening() {
+    private eventListening() {
         //频道      节点        路径            //隐藏Page节点或显示
         this.monitorMessage('AddAddress', 'AddAddress', 'Content/Page', true);
         this.monitorMessage('Address', 'Address', 'Content/Page', true);
@@ -73,7 +78,7 @@ export class Manager extends Component {
 
     */
     //加载对应预制体  如果是弹窗则需要设置动画的一些属性
-    protected monitorMessage(eventName: string, prefabName: string, nodePath: any, show: boolean, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
+    private monitorMessage(eventName: string, prefabName: string, nodePath: any, show: boolean, animationTime?: number, maskNodeFlag?: boolean, popupType?: string): void {
         this.node.on(eventName, (event: any) => {
             find('Content/Page', this.node).active = show;
             const prefab = this.uiView.getPrefabFromPool(prefabName) as Node;
@@ -98,7 +103,7 @@ export class Manager extends Component {
 
 
     // 给所有视图添加脚本
-    protected addAllViewScripts() {
+    private addAllViewScripts() {
         this.uiView.viewPrefabs.forEach((node, viewName) => {
             const scriptName = viewName;
             const scriptComponent = this.scriptManagement.scriptDict.get(scriptName);
@@ -131,22 +136,21 @@ export class Manager extends Component {
         WebName.on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
         find("lay/CustomerService", HeadNode).on(Node.EventType.TOUCH_END, this.onClickOpenIM, this);
 
-        if (!HttpHandle.Instance.UserData) {
-            find("lay/Content", HeadNode).on(Node.EventType.TOUCH_END, this.onClickLogin, this);
-        }
-
         find("Content/Foot/HomePage", this.node).on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
         find("Content/Foot/Personage", this.node).on(Node.EventType.TOUCH_END, this.onClickPersonalCenter, this);
     }
 
     private onClickBackHome(event: EventTouch = null) {//回主页
+        if (!this.mainNode.children[0]) return;
+        if (this.pageNode.children.length == 0 && this.mainNode.children[0].active) {//说明在当前页,就滚动到最顶端
+            dispatch("eventToTop");
+        }
+
         this.pageNode.removeAllChildren();
 
-        if (this.mainNode.children.length > 0) {
-            this.mainNode.children[0].active = true;
-            for (let i = 1; i < this.mainNode.children.length; i++) {
-                this.mainNode.children[i].removeFromParent();
-            }
+        this.mainNode.children[0].active = true;
+        for (let i = 1; i < this.mainNode.children.length; i++) {
+            this.mainNode.children[i].removeFromParent();
         }
 
         find("Content/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 255;
@@ -154,8 +158,8 @@ export class Manager extends Component {
     }
 
     private onClickPersonalCenter(event: EventTouch = null) {//到用户中心
+        if (!this.mainNode.children[0]) return;
         this.pageNode.removeAllChildren();
-
         this.mainNode.children[0].active = false;
         emitCanvasEvent("PersonalCenter");
 
@@ -164,7 +168,11 @@ export class Manager extends Component {
     }
 
     private onClickOpenIM() {//打开IM
-
+        if (HttpHandle.Instance.SvrTableConfig && HttpHandle.Instance.SvrTableConfig.im && HttpHandle.Instance.SvrTableConfig.im.cs_addr) {
+            sys.openURL(HttpHandle.Instance.SvrTableConfig.im.cs_addr);
+        } else {
+            Toast.show("Address not configured");
+        }
     }
 
     private onClickLogin() {//打开登录
@@ -178,10 +186,18 @@ export class Manager extends Component {
     private eventUpdateHeadContent() {
         let lab = find("Content/Head/lay/Content", this.node).getComponent(Label);
         if (HttpHandle.Instance.UserData) {
-            lab.string = HttpHandle.Instance.UserData.nick_name;
+            lab.string = "Hello," + HttpHandle.Instance.UserData.nick_name;
+            lab.node.off(Node.EventType.TOUCH_END);
+
         } else {
             lab.string = "Log in";
+            lab.node.off(Node.EventType.TOUCH_END);
+            lab.node.on(Node.EventType.TOUCH_END, this.onClickLogin, this);
         }
+    }
+
+    public isMainPage(): boolean {//是主页还是个人中心
+        return this.mainNode.children[0].active;
     }
 }
 

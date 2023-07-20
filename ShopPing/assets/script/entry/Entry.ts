@@ -25,6 +25,7 @@ export class Entry extends EventComponent implements TableViewDelegate {
         this.updateDataByType(SPEC_TYPE_NAME);
 
         this.onD("updateDataByType", this.updateDataByType.bind(this));
+        this.onD("eventToTop", this.eventToTop.bind(this));
     }
 
     private updateDataByType(typeName: string) {
@@ -84,7 +85,9 @@ export class Entry extends EventComponent implements TableViewDelegate {
         throw new Error('Method not implemented.');
     }
 
-
+    private eventToTop() {
+        this._tableViewV.scrollToTop(0.2);
+    }
 
     update(dt: number) {
 

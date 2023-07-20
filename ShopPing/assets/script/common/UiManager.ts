@@ -15,9 +15,9 @@ export default class UiManager {
         this.common = Common.getInstance();
     }
 
-     /**
-     * 获取全局类的唯一实例
-     */
+    /**
+    * 获取全局类的唯一实例
+    */
     public static getInstance(): UiManager {
         if (!UiManager.instance) {
             UiManager.instance = new UiManager();
@@ -74,7 +74,7 @@ export default class UiManager {
     }
 
     // 根据名字获取节点池中的预制体
-    public getPrefabFromPool(viewName){
+    public getPrefabFromPool(viewName) {
         // console.log(this.viewPrefabs.has(viewName),'剩余视图')
         //代码
         if (this.viewPrefabs.has(viewName)) {
@@ -82,7 +82,9 @@ export default class UiManager {
             const prefab = this.viewPrefabs.get(viewName);
             // 标记预制体为“已使用”
             // prefab.isUsed = true;
-            return prefab ;
+            return prefab;
+        } else {
+            this.loadView(viewName, "prefab/subpage/" + viewName, Prefab);
         }
     }
 
