@@ -3,6 +3,7 @@ import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
 import UiManager from '../common/UiManager';
+import { CocosTool } from '../pulic/CocosTool';
 
 const { ccclass, property } = _decorator;
 
@@ -14,31 +15,31 @@ export class Address extends Component {
     protected addressList: Node;
     protected delAddress: Node;
     protected localStorage: LocalStorageManager;
-    private addressInfo : Prefab;
+    private addressInfo: Prefab;
     protected uiView: UiManager;
 
 
     protected onLoad(): void {
-        
+
         this.localStorage = LocalStorageManager.getInstance();
         this.common = Common.getInstance();
         this.uiView = UiManager.getInstance();
-         //获取返回按钮
-        this.returnButton = find('Return',this.node);
+        //获取返回按钮
+        this.returnButton = find('Return', this.node);
         //获取新增地址按钮
-        this.addAddressButton = find('AddAddress',this.node);
+        this.addAddressButton = find('AddAddress', this.node);
         //获取选择地址列表
-        this.addressList = find('Layout',this.node);
+        this.addressList = find('ScrollView/view/Layout', this.node);
         //获取删除地址按钮
         // this.delAddress = find('Layout/GrayBackground',this.node);
 
     }
 
     protected onEnable(): void {
-        this.showInformation(); 
+        this.showInformation();
         this.addressList.children.forEach(element => {
-            element.on(Node.EventType.TOUCH_END,this.selectAddressTouch,this);
-            element.getChildByName('Delete').on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
+            element.on(Node.EventType.TOUCH_END, this.selectAddressTouch, this);
+            element.getChildByName('Delete').on(Node.EventType.TOUCH_END, this.delAddressTouch, this);
         });
     }
     // protected showInformation() {
@@ -98,46 +99,49 @@ export class Address extends Component {
         // 清除所有子节点
         this.addressList.removeAllChildren();
         let addressInfo = this.localStorage.getAddresses();
-        log(addressInfo.length,'我看看')
-        for(let i = 0; i < addressInfo.length; i++) {
-                // 克隆预制体
-                var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground') as Node;
-                var prefab = instantiate(originalPrefab);
-                // 设置克隆预制体的位置和父节点
-                prefab.parent = this.addressList;
-                log(this.addressList,'>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+        log(addressInfo.length, '我看看')
+        for (let i = 0; i < addressInfo.length; i++) {
+            // 克隆预制体
+            var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground') as Node;
+            var prefab = instantiate(originalPrefab);
+            // 设置克隆预制体的位置和父节点
+            prefab.parent = this.addressList;
+            log(this.addressList, '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
 
             // 赋值
             Object.keys(addressInfo[i]).forEach(key => {
                 let nodeKey = key === 'Adress' ? key : 'icon/' + key;
                 let node = find(nodeKey, prefab);
-                if(node && node.getComponent(Label)) {
-
-                    node.getComponent(Label).string = addressInfo[i][key];
+                if (node && node.getComponent(Label)) {
+                    if (key == "Name") {
+                        CocosTool.Instance.limitString(node.getComponent(Label), addressInfo[i][key], 128)
+                    } else {
+                        node.getComponent(Label).string = addressInfo[i][key];
+                    }
                 }
             });
         }
-        log(this.addressList.children,'mmmmmmmmmmmmmmmmmmmmmmmmmmmm');
+        log(this.addressList.children, 'mmmmmmmmmmmmmmmmmmmmmmmmmmmm');
     }
 
     protected onDisable(): void {
         // find('Canvas').off('AddAddressMesage');
-        
+
     }
-    
+
     protected async start() {
         //注册返回事件
-        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
+        this.returnButton.on(Node.EventType.TOUCH_END, this.returnPage, this);
         //注册新增地址按钮事件
-        this.addAddressButton.on(Node.EventType.TOUCH_END,this.addAddressTouch,this);
+        this.addAddressButton.on(Node.EventType.TOUCH_END, this.addAddressTouch, this);
         //注册删除地址事件
         // this.delAddress.on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
         this.addressList.children.forEach(element => {
-            element.on(Node.EventType.TOUCH_END,this.selectAddressTouch,this);
-            element.getChildByName('Delete').on(Node.EventType.TOUCH_END,this.delAddressTouch,this);
+            element.on(Node.EventType.TOUCH_END, this.selectAddressTouch, this);
+            element.getChildByName('Delete').on(Node.EventType.TOUCH_END, this.delAddressTouch, this);
 
         });
-        
+
     }
 
     //删除地址
@@ -147,38 +151,38 @@ export class Address extends Component {
         event.propagationStopped = true;
         let index = event.target.parent.getSiblingIndex();
         // event.target.parent.destroy();
-        console.log(event.target.parent,index, '下标');
+        console.log(event.target.parent, index, '下标');
         // this.localStorage.removeAddressByIndex(index - 1);
-    
+
         log('删除地址');
     }
-    
-    
+
+
 
     //选择地址
-    protected selectAddressTouch (event: EventTouch) {
+    protected selectAddressTouch(event: EventTouch) {
         let addressInfo = {};
         let addressData = this.localStorage.getAddressByIndex(event.target.getSiblingIndex());
         this.common._addressInfoData = addressData;
         let index = event.target.getSiblingIndex();
-        log(index,'选择地址');
+        log(index, '选择地址');
     }
-    
-    protected addAddressTouch (event: EventTouch) {
+
+    protected addAddressTouch(event: EventTouch) {
         this.node.removeFromParent();
         find('Canvas').emit('AddAddress');
     }
 
     protected returnPage(event: EventTouch) {
-        console.log('返回');        
-        this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
+        console.log('返回');
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             find('Canvas').emit('OrderPayment');
         })
     }
 
     update(deltaTime: number) {
-        
+
     }
 }
 
