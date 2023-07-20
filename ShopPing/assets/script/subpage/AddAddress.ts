@@ -1,4 +1,4 @@
-import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Vec3 } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Prefab, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 
@@ -50,6 +50,7 @@ export class AddAddress extends Component {
         this.save.on(Node.EventType.TOUCH_END,this.saveTouch,this);
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
+
     }
 
     protected returnPage (event: EventTouch) {

@@ -61,6 +61,9 @@ export default class UiManager {
         await this.loadView('PersonalCenter', "prefab/subpage/PersonalCenter", Prefab);
         //加载注册模块
         await this.loadView('Register', "prefab/subpage/Register", Prefab);
+        //加载地址信息预制体
+        await this.loadView('GrayBackground', "prefab/subpage/GrayBackground", Prefab);
+
     }
 
     //加载视图 

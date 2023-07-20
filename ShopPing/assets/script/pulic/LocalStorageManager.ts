@@ -59,6 +59,14 @@ export class LocalStorageManager {
         return this.getItem('addresses') || [];
     }
 
+    public getAddressByIndex(index: number): any {
+        const addresses = this.getAddresses();
+        if (index >= 0 && index < addresses.length) {
+            return addresses[index];
+        }
+        return null;
+    }
+
     removeAddressByIndex(index: number) {
         let addresses = this.getAddresses();
         if (index >= 0 && index < addresses.length) {

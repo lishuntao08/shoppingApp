@@ -47,7 +47,6 @@ export class OrderPayment extends Component {
     protected onEnable(): void {
         //展示页面信息
         this.showInformation();
-        // log(this.shopMessage,'000000000000000000000')
 
     }
 
@@ -74,6 +73,12 @@ export class OrderPayment extends Component {
                 }
             }
         })
+
+        if (Object.keys(this.common.AdressInfoData).length !== 0) {
+            this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
+            this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
+            this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber
+        }
     }
 
     protected start() {
