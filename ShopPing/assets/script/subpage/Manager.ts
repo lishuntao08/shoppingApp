@@ -6,8 +6,13 @@ import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
+import { Dispatcher } from '../pulic/TableView/Dispatcher';
 
 const { ccclass, property } = _decorator;
+
+const def_speTimers = 24;  //特殊定时6次
+const def_specialTime = 5;    //特殊定时5秒
+const def_comTimer = 60;        //标准定时
 
 @ccclass('Manager')
 export class Manager extends Component {
@@ -22,6 +27,9 @@ export class Manager extends Component {
 
     private mainNode: Node = null;
     private pageNode: Node = null;
+    private timerUpdate: number = 0;     //定时做的事
+    private _timerDefine = def_comTimer;  //标准备定时60秒 
+    private _specialTimer = 0;  //特殊定时次数  
 
     protected onLoad(): void {
         this.mainNode = find("Content/Main", this.node);
@@ -36,6 +44,30 @@ export class Manager extends Component {
         // this.AlertManagers = AlertManagers.getInstance();
         this.createEntry();
         Manager.Instance = this;
+        Dispatcher.instance.add("eventTimer", this.eventTimer.bind(this), this);
+    }
+
+    protected async start() {
+        //初始化游戏资源
+        await this.uiView.init();
+        this.addAllViewScripts();
+        //监听事件  控制页面展示
+        this.eventListening();
+
+    }
+
+    update(dt) {
+        this.timerUpdate += dt;
+        if (this.timerUpdate > this._timerDefine) {
+            this.timerUpdate = 0;
+            if (this._timerDefine == def_specialTime) {
+                this._specialTimer++;
+                if (this._specialTimer >= def_speTimers) {
+                    this._timerDefine = def_comTimer;
+                }
+            }
+            HttpHandle.Instance.depositSucNotice();
+        }
     }
 
     private checkAutoLogin() {
@@ -48,13 +80,13 @@ export class Manager extends Component {
         HttpHandle.Instance.sendPlatformMsg();
     }
 
-    protected async start() {
-        //初始化游戏资源
-        await this.uiView.init();
-        this.addAllViewScripts();
-        //监听事件  控制页面展示
-        this.eventListening();
-
+    private eventTimer() {
+        this.timerUpdate = 0;
+        this._timerDefine = def_specialTime;
+        this._specialTimer = 0;
+        this.scheduleOnce(() => {
+            HttpHandle.Instance.depositSucNotice();
+        }, 1);
     }
 
     private eventListening() {

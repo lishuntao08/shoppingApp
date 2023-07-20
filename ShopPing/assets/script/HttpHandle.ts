@@ -106,6 +106,7 @@ export class HttpHandle {
         this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: amount * multiples }, (data) => {
             let revData = JSON.parse(data);
             if (revData.code == 0) {
+                dispatch("eventTimer");
                 cb && cb(revData.data.endpoint, false);
             } else if (revData.code == 20400001) {
                 if (revData.data.options) {
@@ -139,6 +140,23 @@ export class HttpHandle {
                 this._tableConfig.im = revData.data.im;
             }
             cb && cb();
+        })
+    }
+
+    public depositSucNotice() {
+        this.sendSafeBlanceMsg(HttpDefine.depositSucNotice, {}, (data) => {
+            let revData = JSON.parse(data);
+            if (revData.code == 0) {
+                if (revData.data && revData.data.length > 0) {
+                    for (let i = 0; i < revData.data.length; i++) {
+                        //Toast.show("Buy Successed");
+                        console.log("Buy Successed");
+                    }
+                }
+                if (revData.ees) {
+
+                }
+            }
         })
     }
 

@@ -61,8 +61,6 @@ export class CommodityParticulars extends Component {
 
     protected onEnable() {
         this.showInformation();
-        find('Canvas/Content/Foot').active = false;
-
     }
 
     protected start(): void {
@@ -101,9 +99,9 @@ export class CommodityParticulars extends Component {
     protected returnPage(event: EventTouch) {
         console.log('返回');
         this.currentPageIndex = 0;
-        this.node.removeFromParent();     
-        const scrollView = find('ScrollView',this.node).getComponent(ScrollView);
-        scrollView.scrollToOffset(v2(0,0), 0);
+        this.node.removeFromParent();
+        const scrollView = find('ScrollView', this.node).getComponent(ScrollView);
+        scrollView.scrollToOffset(v2(0, 0), 0);
     }
 
     //选择尺码
@@ -134,8 +132,8 @@ export class CommodityParticulars extends Component {
         const contentNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content', this.node);
         const itemNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content/item', this.node);
         contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
-        console.log(contentNode.getComponent(UITransform).height,itemNode.getComponent(UITransform).height,'------------------------------>')
-    }   
+        console.log(contentNode.getComponent(UITransform).height, itemNode.getComponent(UITransform).height, '------------------------------>')
+    }
 
     //轮播动画
     protected autoScroll() {
@@ -187,7 +185,7 @@ export class CommodityParticulars extends Component {
 
         this.shopInfo.sprites.forEach((spriteFrame, index) => {
             let spriteNode = find('view/content', this.pageView).children[index];
-            console.log(this.pageView,'>>>>')
+            console.log(this.pageView, '>>>>')
 
             if (spriteNode) {
                 let sprite = spriteNode.getComponent(Sprite);

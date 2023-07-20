@@ -54,17 +54,17 @@ export default class UiManager {
 
 
         //加载添加地址页面模块
-        this.loadView('AddAddress', "prefab/subpage/AddAddress", Prefab);
+        await this.loadView('AddAddress', "prefab/subpage/AddAddress", Prefab);
         //加载地址页面模块
-        this.loadView('Address', "prefab/subpage/Address", Prefab);
+        await  this.loadView('Address', "prefab/subpage/Address", Prefab);
         //加载订单页模块
-        this.loadView('OrderPage', "prefab/subpage/OrderPage", Prefab);
+        await this.loadView('OrderPage', "prefab/subpage/OrderPage", Prefab);
         //加载下单支付页模块
-        this.loadView('OrderPayment', "prefab/subpage/OrderPayment", Prefab);
+        await this.loadView('OrderPayment', "prefab/subpage/OrderPayment", Prefab);
         //加载注册模块
-        this.loadView('Register', "prefab/subpage/Register", Prefab);
+        await this.loadView('Register', "prefab/subpage/Register", Prefab);
         //加载地址信息预制体
-        this.loadView('GrayBackground', "prefab/subpage/GrayBackground", Prefab);
+        await this.loadView('GrayBackground', "prefab/subpage/GrayBackground", Prefab);
 
     }
 
