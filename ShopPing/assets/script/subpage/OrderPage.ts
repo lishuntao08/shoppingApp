@@ -1,5 +1,6 @@
 import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
+import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPage')
@@ -61,6 +62,9 @@ export class OrderPage extends Component {
         //       log(event,'------------------')
   
         //   });
+
+        let orderInfo = LocalStorageManager.getInstance().getOrders();
+        console.log(orderInfo,'订单')
     }
     
     protected selfAdaption () {

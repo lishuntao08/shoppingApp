@@ -19,6 +19,7 @@ export class Common {
         this._addressInfoData = data;
     }
 
+
     private static instance: Common; // 全局类的唯一实例
 
     /**

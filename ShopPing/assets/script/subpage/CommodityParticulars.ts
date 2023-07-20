@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, EventTouch, find, Label, log, Node, NodeEventType, PageView, path, Sprite, UITransform } from 'cc';
+import { _decorator, Color, Component, EventTouch, find, Label, log, Node, NodeEventType, PageView, path, ScrollView, Sprite, UITransform, v2, v3, Vec3 } from 'cc';
 import { DataCofnig, GoodTypesDes, TypesSize } from '../DataConfig';
 import { CocosTool } from '../pulic/CocosTool';
 import { Common } from '../common/Common';
@@ -35,34 +35,32 @@ export class CommodityParticulars extends Component {
     protected onLoad(): void {
         this.common = Common.getInstance();
         //获取轮播图
-        this.pageView = find('PageView', this.node);
+        this.pageView = find('ScrollView/view/content/PageView', this.node);
         //获取商品标题
-        this.shopTitle = find('GreyBottom/Title', this.node);
+        this.shopTitle = find('ScrollView/view/content/GreyBottom/Title', this.node);
         //获取商品介绍
-        this.shopContent = find('GreyBottom/ScrollView/view/content/item', this.node);
+        this.shopContent = find('ScrollView/view/content/GreyBottom/ScrollView/view/content/item', this.node);
         //获取商品价格
-        this.shopMoney = find('GreyBottom/Money', this.node);
+        this.shopMoney = find('ScrollView/view/content/GreyBottom/Money', this.node);
         //获取尺码
-        this.shopSize = find('GreyBottom/Size', this.node);
+        this.shopSize = find('ScrollView/view/content/GreyBottom/Size', this.node);
         //获取数量
-        this.shopSum = find('GreyBottom/Number/Sum', this.node);
+        this.shopSum = find('ScrollView/view/content/GreyBottom/Number/Sum', this.node);
         //获取+号
-        this.shopAdd = find('GreyBottom/Number/Add', this.node);
+        this.shopAdd = find('ScrollView/view/content/GreyBottom/Number/Add', this.node);
         //获取-号
-        this.shopMinus = find('GreyBottom/Number/Minus', this.node);
+        this.shopMinus = find('ScrollView/view/content/GreyBottom/Number/Minus', this.node);
         //获取返回按钮
         this.returnButton = find('Return', this.node);
         //获取下单按钮
         this.shopOrder = find('Button', this.node);
 
-        console.log(this.pageView, '轮播图图片')
+        // console.log(this.pageView, '轮播图图片')
     }
 
 
     protected onEnable() {
-        console.log('123')
         this.showInformation();
-        this.selfAdaption();
         find('Canvas/Content/Foot').active = false;
 
     }
@@ -102,7 +100,10 @@ export class CommodityParticulars extends Component {
 
     protected returnPage(event: EventTouch) {
         console.log('返回');
-        this.node.removeFromParent();        
+        this.currentPageIndex = 0;
+        this.node.removeFromParent();     
+        const scrollView = find('ScrollView',this.node).getComponent(ScrollView);
+        scrollView.scrollToOffset(v2(0,0), 0);
     }
 
     //选择尺码
@@ -130,10 +131,11 @@ export class CommodityParticulars extends Component {
 
     //滚动自适应
     protected selfAdaption() {
-        const contentNode = find('GreyBottom/ScrollView/view/content', this.node);
-        const itemNode = find('GreyBottom/ScrollView/view/content/item', this.node);
+        const contentNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content', this.node);
+        const itemNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content/item', this.node);
         contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
-    }
+        console.log(contentNode.getComponent(UITransform).height,itemNode.getComponent(UITransform).height,'------------------------------>')
+    }   
 
     //轮播动画
     protected autoScroll() {
@@ -164,7 +166,8 @@ export class CommodityParticulars extends Component {
         this.shopInfo = {
             ProductName: shopMesage.name,
             Money: '₱ ' + shopMesage.prc.toString(),
-            sprites: sprites
+            sprites: sprites,
+            shopType: shopType
         };
 
         this.shopTitle.getComponent(Label).string = shopMesage.name;
@@ -181,13 +184,25 @@ export class CommodityParticulars extends Component {
                 childNode.parent.active = false; // 将剩余的子节点的 active 属性设为 false
             }
         }
+
+        this.shopInfo.sprites.forEach((spriteFrame, index) => {
+            let spriteNode = find('view/content', this.pageView).children[index];
+            console.log(this.pageView,'>>>>')
+
+            if (spriteNode) {
+                let sprite = spriteNode.getComponent(Sprite);
+                if (sprite) {
+                    sprite.spriteFrame = spriteFrame;
+                }
+            }
+        });
     }
 
     update(deltaTime: number) {
         //展示
         this.shopSum.getComponent(Label).string = this.num.toString();
         this.common.truncateText(this.shopTitle, 100)
-
+        this.selfAdaption();
 
     }
 }

@@ -96,7 +96,7 @@ export class Address extends Component {
 
     protected showInformation() {
         // 清除所有子节点
-        // this.addressList.removeAllChildren();
+        this.addressList.removeAllChildren();
         let addressInfo = this.localStorage.getAddresses();
         log(addressInfo.length,'我看看')
         for(let i = 0; i < addressInfo.length; i++) {

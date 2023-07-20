@@ -1,5 +1,7 @@
-import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, Sprite, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
+import { HttpHandle } from '../HttpHandle';
+import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPayment')
@@ -17,6 +19,7 @@ export class OrderPayment extends Component {
     protected userName: Node;
     protected shopPicture: Node;
     protected shopMessage: Node;
+    private orderInfo: any = {};  // 新增属性
 
     protected onLoad(): void {
         this.common = Common.getInstance();
@@ -52,32 +55,50 @@ export class OrderPayment extends Component {
 
     protected onDisable() {
         find('Canvas').off('OrderPaymentMesage');
+        // this.totalPrice = 0;
     }
     
     protected showInformation() {
         // log('展示页面信息，全局变量，或者事件监听');
         find('Canvas').on('OrderPaymentMesage',(e)=>{
-            log(e,'监听到了',this.shopMessage);
             for (let nodeName in e) {
-                if (nodeName !== 'sprites') {
+                if (nodeName !== 'sprites' && nodeName !== 'shopType') {
                     let label = find(nodeName, this.shopMessage).getComponent(Label);
                     if (nodeName === 'Money') {
                         let quantity = e.Number; // 获取数量属性
                         let totalPrice = parseFloat(e[nodeName].substring(2)) * quantity;
                         label.string = '₱ ' + totalPrice.toFixed(2);
+                        this.orderInfo[nodeName] = totalPrice;  // 存入orderInfo
                     } else if (nodeName === 'Number') {
                         label.string = 'X' + e[nodeName].toString();
+                        this.orderInfo[nodeName] = e[nodeName];  // 存入orderInfo
                     } else {
                         label.string = e[nodeName].toString();
+                        this.orderInfo[nodeName] = e[nodeName];  // 存入orderInfo
                     }
                 }
             }
-        })
+            this.shopPicture.getComponent(Sprite).spriteFrame = e.sprites[0];
+            
+            if (e.shopType !== 'type4' && e.shopType !== 'type5' && e.shopType !== 'type6') {
+                // 处理shopType不等于type4、type5、type6的逻辑
+                    this.shopMessage.setScale(1.15,1.3);
+                // ...
+            }else {
+                this.shopMessage.setScale(1.18,1);
 
+            }
+        })
+    
         if (Object.keys(this.common.AdressInfoData).length !== 0) {
             this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
             this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
             this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber
+    
+            // 存入orderInfo
+            this.orderInfo['Name'] = this.common.AdressInfoData.Name;
+            this.orderInfo['Adress'] = this.common.AdressInfoData.Adress;
+            this.orderInfo['PhoneNumber'] = this.common.AdressInfoData.PhoneNumber;
         }
     }
 
@@ -95,9 +116,16 @@ export class OrderPayment extends Component {
 
     protected submitOrderTouch (event: EventTouch) {
         if(this.pitchOnBright.active){
-            log('拉支付页面');
+            // console.log('拉支付页面',this.orderInfo);
             // this.node.removeFromParent();
             // find('Canvas').emit('OrderPage');
+             //将订单信息存入本地
+            LocalStorageManager.getInstance().addOrder(this.orderInfo);
+            // HttpHandle.Instance.userDeposit('1000001', this.orderInfo.number, (data, isUpdatePayType) => {
+            //     if (!isUpdatePayType) {
+            //         window.open(data);
+            //     }
+            // });
         }else {
             log('请先选择支付方式');
         }

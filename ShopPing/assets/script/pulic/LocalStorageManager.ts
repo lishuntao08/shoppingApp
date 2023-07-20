@@ -46,7 +46,7 @@ export class LocalStorageManager {
     }
 
     //GSC-------------------------------
-    addAddress(address: any) {
+    public addAddress(address: any) {
         let addresses = this.getAddresses();
         let isDuplicate = addresses.some((addr: any) => JSON.stringify(addr) === JSON.stringify(address));
         if (!isDuplicate) {
@@ -55,8 +55,22 @@ export class LocalStorageManager {
         }
     }
 
-    getAddresses(): any[] {
+    public getAddresses(): any[] {
         return this.getItem('addresses') || [];
+    }
+
+    
+    public addOrder(order: any) {
+        let orders = this.getOrders();
+        // let isDuplicate = orders.some((ord: any) => JSON.stringify(ord) === JSON.stringify(order));
+        // if (!isDuplicate) {
+            orders.push(order);
+            this.setItem('orders', orders);
+        // }
+    }
+
+    public getOrders(): any[] {
+        return this.getItem('orders') || [];
     }
 
     public getAddressByIndex(index: number): any {
