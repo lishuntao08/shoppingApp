@@ -77,6 +77,8 @@ export class PersonalCenter extends Component {
         switch (nodeName) {
             case 'Addresses':
                 log('Addresses');
+                // find('Canvas').emit('Address');
+
                 break;
             case 'LogOut':
                 log('LogOut');

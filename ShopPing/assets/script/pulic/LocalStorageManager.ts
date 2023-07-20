@@ -62,11 +62,14 @@ export class LocalStorageManager {
     
     public addOrder(order: any) {
         let orders = this.getOrders();
-        // let isDuplicate = orders.some((ord: any) => JSON.stringify(ord) === JSON.stringify(order));
-        // if (!isDuplicate) {
-            orders.push(order);
-            this.setItem('orders', orders);
-        // }
+        // 检查order对象的每个属性，如果属性值是undefined，则将其设置为null
+        for (let key in order) {
+            if (order[key] === undefined) {
+                order[key] = null;
+            }
+        }
+        orders.push(order);
+        this.setItem('orders', orders);
     }
 
     public getOrders(): any[] {

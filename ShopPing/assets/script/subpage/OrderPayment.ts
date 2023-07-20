@@ -118,8 +118,10 @@ export class OrderPayment extends Component {
         if(this.pitchOnBright.active){
             // console.log('拉支付页面',this.orderInfo);
             // this.node.removeFromParent();
-            // find('Canvas').emit('OrderPage');
              //将订单信息存入本地
+             // 存入orderInfo
+             log(this.orderInfo,'订单信息')
+             
             LocalStorageManager.getInstance().addOrder(this.orderInfo);
             // HttpHandle.Instance.userDeposit('1000001', this.orderInfo.number, (data, isUpdatePayType) => {
             //     if (!isUpdatePayType) {

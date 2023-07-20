@@ -21,7 +21,7 @@ export class AddAddress extends Component {
 
 
     protected onLoad(): void {
-        this.localStorage = LocalStorageManager.getInstance()
+        this.localStorage = LocalStorageManager.getInstance();
         this.common = Common.getInstance();
         //获取返回按钮
         this.returnButton = find('Return',this.node);

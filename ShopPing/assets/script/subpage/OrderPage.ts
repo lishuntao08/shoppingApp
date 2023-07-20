@@ -2,6 +2,7 @@ import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node,
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
+import UiManager from '../common/UiManager';
 
 @ccclass('OrderPage')
 export class OrderPage extends Component {
@@ -12,19 +13,21 @@ export class OrderPage extends Component {
     protected orderList: Node;
     protected orderFormMessage: Node;
     protected orderPageTitle: Node;
+    protected uiView: UiManager;
 
     protected onLoad(): void {
+        this.uiView = UiManager.getInstance();
         this.common = Common.getInstance();
-        //获取返回按钮
+        // //获取返回按钮
         this.returnButton = find('Return',this.node);
-        //获取滚动条
-        this.scrollView = find('ScrollView',this.node);
-        //获取订单列表
-        this.orderList = find('ScrollView/view/content/Layout',this.node);
-        //获取订单信息节点
-        this.orderFormMessage = find('ScrollView/view/content/Layout/GrayBackground',this.node);
-        //获取订单页标题
-        this.orderPageTitle = find('Title',this.node);
+        // //获取滚动条
+        // this.scrollView = find('ScrollView',this.node);
+        // //获取订单列表
+        this.orderList = find('ScrollView/view/content',this.node);
+        // //获取订单信息节点
+        // this.orderFormMessage = find('ScrollView/view/content/GrayBackground',this.node);
+        // //获取订单页标题
+        // this.orderPageTitle = find('Title',this.node);
         
     }
 
@@ -32,40 +35,40 @@ export class OrderPage extends Component {
         //展示页面信息
         this.showInformation();
         //滚动条自适应
-        this.selfAdaption();
+        // this.selfAdaption();
 
  
     }
     protected showInformation() {
-        // 获取当前需要展示的节点数量
-        let nodeCount = 3; // 假设需要展示的节点数量为3
-        // 获取原始节点的父节点
-        let parentNode = this.orderFormMessage.parent;
-        // 获取原始节点在父节点中的索引
-        // let originalIndex = parentNode.children.indexOf(this.orderFormMessage);
-        // 移除原始节点
-        this.orderFormMessage.removeFromParent();
-    
-        // 根据需要展示的节点数量进行复制
-        for (let index = 0; index < nodeCount; index++) {
-            // 克隆节点
-            const clonedNode = instantiate(this.orderFormMessage);
-            // 设置克隆节点的位置和父节点
-            clonedNode.parent = parentNode;
-            // 将克隆节点插入到原始节点之后
-            // parentNode.insertChild(clonedNode, originalIndex + index + 1);
-        }
-
-        
-        // find('Canvas').on('OrderPage', (event: any) => {
-        //     this.orderPageTitle.getComponent(Label).string = event;
-        //       log(event,'------------------')
-  
-        //   });
-
+       
         let orderInfo = LocalStorageManager.getInstance().getOrders();
-        console.log(orderInfo,'订单')
+        for(let i = 0; i < orderInfo.length; i++) {
+            // 获取预制体
+            var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
+            var prefab = instantiate(originalPrefab);
+            log(orderInfo[i].Address,'地址')
+            // 设置克隆预制体的位置和父节点
+            prefab.parent = this.orderList;
+        //     log(this.addressList,'>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+
+        //     // 赋值
+            Object.keys(orderInfo[i]).forEach(key => {
+                let nodeKey = ['Name', 'NumberType', 'PhoneNumber'].includes(key) ? 'icon/' + key : key;
+                let node = find(nodeKey, prefab);
+                if (node && node.getComponent(Label)) {
+                    log(orderInfo[i][key], '??');
+                    if (key === 'ProductName') {
+                        node.getComponent(Label).string = orderInfo[i][key];
+                        this.common.truncateText(node, 50);
+                    } else {
+                        node.getComponent(Label).string = orderInfo[i][key];
+                    }
+
+                }
+            });
+        }
     }
+
     
     protected selfAdaption () {
         // 获取内容节点
@@ -82,7 +85,7 @@ export class OrderPage extends Component {
     }
     
     protected start() {
-
+    
         //注册返回事件
         this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
     }
