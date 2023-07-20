@@ -45,24 +45,26 @@ export default class UiManager {
     //     this.loadView('Register',"prefab/subpage/Register",Prefab);
     // }
     public async init() {
-        //加载添加地址页面模块
-        await this.loadView('AddAddress', "prefab/subpage/AddAddress", Prefab);
-        //加载地址页面模块
-        await this.loadView('Address', "prefab/subpage/Address", Prefab);
-        //加载商品详情模块
-        await this.loadView('CommodityParticulars', "prefab/subpage/CommodityParticulars", Prefab);
-        //加载登录模块
-        await this.loadView('Login', "prefab/subpage/Login", Prefab);
-        //加载订单页模块
-        await this.loadView('OrderPage', "prefab/subpage/OrderPage", Prefab);
-        //加载下单支付页模块
-        await this.loadView('OrderPayment', "prefab/subpage/OrderPayment", Prefab);
         //加载个人中心模块
         await this.loadView('PersonalCenter', "prefab/subpage/PersonalCenter", Prefab);
+        //加载登录模块
+        await this.loadView('Login', "prefab/subpage/Login", Prefab);
+        //加载商品详情模块
+        await this.loadView('CommodityParticulars', "prefab/subpage/CommodityParticulars", Prefab);
+
+
+        //加载添加地址页面模块
+        this.loadView('AddAddress', "prefab/subpage/AddAddress", Prefab);
+        //加载地址页面模块
+        this.loadView('Address', "prefab/subpage/Address", Prefab);
+        //加载订单页模块
+        this.loadView('OrderPage', "prefab/subpage/OrderPage", Prefab);
+        //加载下单支付页模块
+        this.loadView('OrderPayment', "prefab/subpage/OrderPayment", Prefab);
         //加载注册模块
-        await this.loadView('Register', "prefab/subpage/Register", Prefab);
+        this.loadView('Register', "prefab/subpage/Register", Prefab);
         //加载地址信息预制体
-        await this.loadView('GrayBackground', "prefab/subpage/GrayBackground", Prefab);
+        this.loadView('GrayBackground', "prefab/subpage/GrayBackground", Prefab);
 
     }
 
