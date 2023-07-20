@@ -5,6 +5,7 @@
  * @param args 
  */
 declare function dispatch(name: string, ...args: any[]): void;
+declare function emitCanvasEvent(name: string): void;
 
 
 declare interface Date {

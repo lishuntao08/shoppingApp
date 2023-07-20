@@ -96,8 +96,8 @@ export class HttpHandle {
         })
     }
 
-    public userDeposit(payType: string, amount: number, cb?: (data: any, isUpdatePayType: boolean) => void) {//购买
-        this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: amount }, (data) => {
+    public userDeposit(payType: string, amount: number, cb?: (data: any, isUpdatePayType: boolean) => void, multiples: number = 100) {//购买
+        this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: amount * multiples }, (data) => {
             let revData = JSON.parse(data);
             if (revData.code == 0) {
                 cb && cb(revData.data.endpoint, false);
