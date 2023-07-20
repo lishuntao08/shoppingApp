@@ -4,7 +4,6 @@ import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
 import UiManager from '../common/UiManager';
 import { CocosTool } from '../pulic/CocosTool';
-
 const { ccclass, property } = _decorator;
 
 @ccclass('Address')
@@ -121,7 +120,6 @@ export class Address extends Component {
                 }
             });
         }
-        log(this.addressList.children, 'mmmmmmmmmmmmmmmmmmmmmmmmmmmm');
     }
 
     protected onDisable(): void {
@@ -146,15 +144,14 @@ export class Address extends Component {
 
     //删除地址
     protected delAddressTouch(event: EventTouch) {
-        // event.target.parent.setSiblingIndex();
 
         event.propagationStopped = true;
         let index = event.target.parent.getSiblingIndex();
-        // event.target.parent.destroy();
+        event.target.parent.destroy();
         console.log(event.target.parent, index, '下标');
-        // this.localStorage.removeAddressByIndex(index - 1);
+        this.localStorage.removeAddressByIndex(index );
+    
 
-        log('删除地址');
     }
 
 
@@ -182,7 +179,10 @@ export class Address extends Component {
     }
 
     update(deltaTime: number) {
-
+        let addressInfo = this.localStorage.getAddresses();
+        if (addressInfo.length === 0) {
+            this.common._addressInfoData = 0;
+        }
     }
 }
 

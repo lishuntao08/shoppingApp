@@ -48,13 +48,14 @@ export class PersonalCenter extends Component {
         switch (nodeName) {
             case 'Pending':
                 this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+                    this.common.OrderPageTitle = 'Pending';
                     this.node.removeFromParent();
                     find('Canvas').emit('OrderPage', 'Pending');
-
                 })
                 break;
             case 'Shipped':
                 this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+                    this.common.OrderPageTitle = 'Shipped';
                     this.node.removeFromParent();
                     find('Canvas').emit('OrderPage', 'Shipped');
                 })
@@ -62,6 +63,7 @@ export class PersonalCenter extends Component {
 
             case 'Comleted':
                 this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+                    this.common.OrderPageTitle = 'Comleted';
                     this.node.removeFromParent();
                     find('Canvas').emit('OrderPage', 'Comleted');
                 })
@@ -77,7 +79,7 @@ export class PersonalCenter extends Component {
         switch (nodeName) {
             case 'Addresses':
                 log('Addresses');
-                // find('Canvas').emit('Address');
+                find('Canvas').emit('Address');
 
                 break;
             case 'LogOut':

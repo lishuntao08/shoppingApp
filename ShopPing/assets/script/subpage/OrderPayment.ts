@@ -2,6 +2,7 @@ import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventTyp
 import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
+import { CocosTool } from '../pulic/CocosTool';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPayment')
@@ -61,6 +62,7 @@ export class OrderPayment extends Component {
     protected showInformation() {
         // log('展示页面信息，全局变量，或者事件监听');
         find('Canvas').on('OrderPaymentMesage',(e)=>{
+            log(e,'我看看')
             for (let nodeName in e) {
                 if (nodeName !== 'sprites' && nodeName !== 'shopType') {
                     let label = find(nodeName, this.shopMessage).getComponent(Label);
@@ -89,17 +91,31 @@ export class OrderPayment extends Component {
 
             }
         })
-    
+
+        let addressInfo = LocalStorageManager.getInstance().getAddresses();
+        let addressInfoFrame = find('GrayBackground',this.node);
         if (Object.keys(this.common.AdressInfoData).length !== 0) {
             this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
             this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
-            this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber
-    
-            // 存入orderInfo
-            this.orderInfo['Name'] = this.common.AdressInfoData.Name;
-            this.orderInfo['Adress'] = this.common.AdressInfoData.Adress;
-            this.orderInfo['PhoneNumber'] = this.common.AdressInfoData.PhoneNumber;
+            this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber;
+        } else {
+            
+            if (!addressInfo || Object.keys(addressInfo).length === 0) {
+                // 获取shopMessage的所有子节点并隐藏
+                addressInfoFrame.children.forEach(child => {
+                    child.active = child.name === 'Hint' || child.name === 'RightArrow';
+                });
+            } else {
+                addressInfoFrame.children.forEach(child => {
+                    child.active = child.name !== 'Hint';
+                });
+        
+                this.userName.getComponent(Label).string = addressInfo[0].Name;
+                this.addRess.getComponent(Label).string = addressInfo[0].Adress;
+                this.phoneNumber.getComponent(Label).string = addressInfo[0].PhoneNumber;
+            }
         }
+
     }
 
     protected start() {
@@ -120,7 +136,10 @@ export class OrderPayment extends Component {
             // this.node.removeFromParent();
              //将订单信息存入本地
              // 存入orderInfo
-             log(this.orderInfo,'订单信息')
+            this.orderInfo['Name'] = this.userName.getComponent(Label).string;
+            this.orderInfo['Adress'] = this.addRess.getComponent(Label).string;
+            this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
+            log(this.orderInfo,'订单信息')
              
             LocalStorageManager.getInstance().addOrder(this.orderInfo);
             // HttpHandle.Instance.userDeposit('1000001', this.orderInfo.number, (data, isUpdatePayType) => {
@@ -158,7 +177,8 @@ export class OrderPayment extends Component {
 
     protected update(deltaTime: number) {
        
-        this.common.truncateText(this.shopMessage.getChildByName('ProductName'),40)
+        this.common.truncateText(this.shopMessage.getChildByName('ProductName'),40);
+        this.common.truncateText(this.userName,4);
 
     }
 }

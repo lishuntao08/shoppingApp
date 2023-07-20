@@ -23,11 +23,11 @@ export class OrderPage extends Component {
         // //获取滚动条
         // this.scrollView = find('ScrollView',this.node);
         // //获取订单列表
-        this.orderList = find('ScrollView/view/content',this.node);
+        this.orderList = find('ScrollView/view/Layout',this.node);
         // //获取订单信息节点
         // this.orderFormMessage = find('ScrollView/view/content/GrayBackground',this.node);
         // //获取订单页标题
-        // this.orderPageTitle = find('Title',this.node);
+        this.orderPageTitle = find('Title',this.node);
         
     }
 
@@ -40,7 +40,8 @@ export class OrderPage extends Component {
  
     }
     protected showInformation() {
-       
+        this.orderList.removeAllChildren();
+        this.orderPageTitle.getComponent(Label).string = this.common._orderPageTitle;
         let orderInfo = LocalStorageManager.getInstance().getOrders();
         for(let i = 0; i < orderInfo.length; i++) {
             // 获取预制体
@@ -49,7 +50,6 @@ export class OrderPage extends Component {
             log(orderInfo[i].Address,'地址')
             // 设置克隆预制体的位置和父节点
             prefab.parent = this.orderList;
-        //     log(this.addressList,'>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
 
         //     // 赋值
             Object.keys(orderInfo[i]).forEach(key => {
@@ -67,6 +67,8 @@ export class OrderPage extends Component {
                 }
             });
         }
+
+        log(this.orderList.children,'----------------------------->>>')
     }
 
     
@@ -97,6 +99,7 @@ export class OrderPage extends Component {
     }
 
     update(deltaTime: number) {
+        this.orderList.getComponent(UITransform).height;
     }
 }
 

@@ -19,6 +19,15 @@ export class Common {
         this._addressInfoData = data;
     }
 
+    //订单页标题
+    private _orderPageTitle = '';
+
+    set OrderPageTitle(data: string) {
+        this._orderPageTitle = data;
+    }
+    get OrderPageTitle() {
+        return this._orderPageTitle;
+    }
 
     private static instance: Common; // 全局类的唯一实例
 
