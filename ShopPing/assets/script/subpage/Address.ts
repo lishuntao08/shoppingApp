@@ -154,21 +154,27 @@ export class Address extends Component {
 
     //选择地址
     protected selectAddressTouch(event: EventTouch) {
+
         if (!Manager.isMainPage()) {
             return;
         }
+        log('11');
+
         let addressData = this.localStorage.getAddressByIndex(event.target.getSiblingIndex());
         this.common.AdressInfoData = addressData;
         this.returnPage(null);
     }
 
     protected addAddressTouch(event: EventTouch) {
-        this.node.removeFromParent();
-        find('Canvas').emit('AddAddress');
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+            this.node.removeFromParent();
+            find('Canvas').emit('AddAddress');
+        })
     }
 
     protected returnPage(event: EventTouch) {
         console.log('返回');
+
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             if (Manager.isMainPage()) {

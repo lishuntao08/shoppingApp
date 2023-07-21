@@ -88,10 +88,14 @@ export class CommodityParticulars extends Component {
         this.shopInfo.Number = this.num;
         log(this.shopInfo, '商品信息');
 
-        this.node.removeFromParent();
-        find('Canvas').emit('OrderPayment');
-        //传入信息
-        find('Canvas').emit('OrderPaymentMesage', this.shopInfo);
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+            this.node.removeFromParent();
+            find('Canvas').emit('OrderPayment');
+            //传入信息
+            find('Canvas').emit('OrderPaymentMesage', this.shopInfo);
+        })
+        
+       
 
 
     }

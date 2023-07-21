@@ -14,7 +14,7 @@ export const TypesSize = {//分类尺码配置
     "Kid's Clothing": ["2Y", "3Y", "4Y", "5Y", "6Y", "7Y"],
     "Women's Shoes": ["6", "6.5", "7", "7.5", "8.5", "9", "9.5"],
     "Men's Shoes": ["8", "8.5", "9", "10", "10.5", "11", "12"],
-    "Kid's Shoes": ["1.5 Big kid", "2 Big kid", "3 Big kid", "4 Big kid", "5 Big kid", "6 Big kid", "7 Big kid"]
+    "Kid's Shoes": ["1.5Y", "2Y", "3Y", "4Y", "5Y", "6Y", "7Y"]
 }
 
 export const DataCofnig = [

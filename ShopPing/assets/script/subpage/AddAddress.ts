@@ -1,6 +1,7 @@
 import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Prefab, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
+import Toast from '../pulic/Toast';
 
 const { ccclass, property } = _decorator;
 
@@ -75,7 +76,7 @@ export class AddAddress extends Component {
             !this.city.getComponent(EditBox).string ||
             !this.provinceTerritory.getComponent(EditBox).string ||
             !this.phoneNumber.getComponent(EditBox).string) {
-            console.log('请填写所有必填字段');
+            Toast.show("Please fill in all required fields.");
             return;
         }
 

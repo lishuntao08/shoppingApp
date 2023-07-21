@@ -5,6 +5,7 @@ const { ccclass, property } = _decorator;
 import { DataCofnig, GoodTypesDes, TypesSize } from '../DataConfig';
 import UiManager from '../common/UiManager';
 import { CocosTool } from '../pulic/CocosTool';
+import { HttpHandle } from '../HttpHandle';
 
 @ccclass('OrderPage')
 export class OrderPage extends Component {
@@ -36,10 +37,6 @@ export class OrderPage extends Component {
     protected onEnable(): void {
         //展示页面信息
         this.showInformation();
-        //滚动条自适应
-        // this.selfAdaption();
-
-
     }
     protected async loadShopInformationById(id: number) {
         let shopMesage = DataCofnig[id - 1];
@@ -47,8 +44,6 @@ export class OrderPage extends Component {
         let paths = [
             `items/${shopType}/${id}/1`,
         ];
-
-        log(id, '-------------------')
         let promises = paths.map(path => CocosTool.Instance.asyncLoadSprites(path));
         let sprites = await Promise.all(promises);
 
@@ -59,50 +54,67 @@ export class OrderPage extends Component {
         this.orderList.removeAllChildren();
         this.orderPageTitle.getComponent(Label).string = this.common._orderPageTitle;
         let orderInfo = LocalStorageManager.getInstance().getOrders();
-        log(orderInfo, '本地信息')
+        // for (let i = 0; i < orderInfo.length; i++) {
+        //     // 获取预制体
+        //     var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
+        //     var prefab = instantiate(originalPrefab);
+        //     // 设置克隆预制体的位置和父节点
+        //     prefab.parent = this.orderList;
+        //     let shopImg = await this.loadShopInformationById(orderInfo[i].Id);
+
+        //     //     // 赋值
+        //     Object.keys(orderInfo[i]).forEach(key => {
+        //         let nodeKey = (['Name', 'NumberType', 'PhoneNumber'] as any).includes(key) ? 'icon/' + key : key;
+        //         let node = find(nodeKey, prefab);
+                
+        //         if(key === 'Id') {
+        //             let pictureNode = find('Picture', prefab); // 获取Picture节点
+        //             pictureNode.getComponent(Sprite).spriteFrame = shopImg[0];
+        //             pictureNode.setScale(0.2,0.2);
+        //         }
+        //         if (node && node.getComponent(Label)) {
+        //             if (key === 'ProductName') {
+        //                 node.getComponent(Label).string = orderInfo[i][key];
+        //                 this.common.truncateText(node, 50);
+        //             } else {
+        //                 node.getComponent(Label).string = orderInfo[i][key];
+        //             }
+
+        //         }
+        //     });
+        // }
+
+        let currentUserId = HttpHandle.Instance.UserData.id;        // 获取当前用户的id
         for (let i = 0; i < orderInfo.length; i++) {
-            // 获取预制体
-            var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
-            var prefab = instantiate(originalPrefab);
-            log(orderInfo[i].Address, '地址')
-            // 设置克隆预制体的位置和父节点
-            prefab.parent = this.orderList;
-            let shopImg = await this.loadShopInformationById(orderInfo[i].Id);
+            if (orderInfo[i].userId === currentUserId) {
+                // 获取预制体
+                var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
+                var prefab = instantiate(originalPrefab);
+                // 设置克隆预制体的位置和父节点
+                prefab.parent = this.orderList;
+                let shopImg = await this.loadShopInformationById(orderInfo[i].Id);
 
-            //     // 赋值
-            Object.keys(orderInfo[i]).forEach(key => {
-                let nodeKey = (['Name', 'NumberType', 'PhoneNumber'] as any).includes(key) ? 'icon/' + key : key;
-                let node = find(nodeKey, prefab);
-                if (node && node.getComponent(Label)) {
-                    log(key, '??');
-                    if (key === 'ProductName') {
-                        node.getComponent(Label).string = orderInfo[i][key];
-                        this.common.truncateText(node, 50);
-                    } else if (key === 'Picture') {
-                        node.getComponent(Sprite).spriteFrame = shopImg[0];
-                    } else {
-                        node.getComponent(Label).string = orderInfo[i][key];
+                // 赋值
+                Object.keys(orderInfo[i]).forEach(key => {
+                    let nodeKey = (['Name', 'NumberType', 'PhoneNumber'] as any).includes(key) ? 'icon/' + key : key;
+                    let node = find(nodeKey, prefab);
+                    
+                    if(key === 'Id') {
+                        let pictureNode = find('Picture', prefab); // 获取Picture节点
+                        pictureNode.getComponent(Sprite).spriteFrame = shopImg[0];
+                        pictureNode.setScale(0.2,0.2);
                     }
-
-                }
-            });
-            log(shopImg, '商品图片')
+                    if (node && node.getComponent(Label)) {
+                        if (key === 'ProductName') {
+                            node.getComponent(Label).string = orderInfo[i][key];
+                            this.common.truncateText(node, 50);
+                        } else {
+                            node.getComponent(Label).string = orderInfo[i][key];
+                        }
+                    }
+                });
+            }
         }
-
-    }
-
-
-    protected selfAdaption() {
-        // 获取内容节点
-        const contentNode = this.scrollView.getComponent(ScrollView).content;
-        // 获取内容节点的子节点数量
-        const itemCount = this.orderList.children.length;
-        // 获取每个子节点的高度
-        const itemHeight = 363;
-        // 计算内容节点的总高度
-        const contentHeight = itemCount * itemHeight;
-        // 设置滚动条的滚动区域大小
-        contentNode.getComponent(UITransform).height = contentHeight;
 
     }
 

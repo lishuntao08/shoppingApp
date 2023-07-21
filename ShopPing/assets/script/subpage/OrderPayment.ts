@@ -93,14 +93,12 @@ export class OrderPayment extends Component {
 
         let addressInfo = LocalStorageManager.getInstance().getAddresses();
         let addressInfoFrame = find('GrayBackground', this.node);
-        if (Object.keys(this.common.AdressInfoData).length !== 0) {
+        if (this.common.AdressInfoData && Object.keys(this.common.AdressInfoData).length !== 0) {
             this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
             this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
             this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber;
         } else {
-
             if (!addressInfo || Object.keys(addressInfo).length === 0) {
-                // 获取shopMessage的所有子节点并隐藏
                 addressInfoFrame.children.forEach(child => {
                     child.active = child.name === 'Hint' || child.name === 'RightArrow';
                 });
@@ -108,7 +106,6 @@ export class OrderPayment extends Component {
                 addressInfoFrame.children.forEach(child => {
                     child.active = child.name !== 'Hint';
                 });
-
                 this.userName.getComponent(Label).string = addressInfo[0].Name;
                 this.addRess.getComponent(Label).string = addressInfo[0].Adress;
                 this.phoneNumber.getComponent(Label).string = addressInfo[0].PhoneNumber;
@@ -139,7 +136,7 @@ export class OrderPayment extends Component {
             this.orderInfo['Adress'] = this.addRess.getComponent(Label).string;
             this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
             this.orderInfo['Id'] = this.common.CurGoodId;
-            
+            this.orderInfo['userId'] = HttpHandle.Instance.UserData.id;
             HttpHandle.Instance.userDeposit('200001', this.orderInfo.Money, (data, isUpdatePayType) => {
                 if (!isUpdatePayType) {
                     LocalStorageManager.getInstance().addOrder(this.orderInfo);
@@ -164,8 +161,10 @@ export class OrderPayment extends Component {
     }
     protected addressPage(event: EventTouch) {
         log('跳转地址页面');
-        this.node.removeFromParent();
-        find('Canvas').emit('Address');
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
+            this.node.removeFromParent();
+            find('Canvas').emit('Address');
+        })
     }
 
     protected returnPage(event: EventTouch) {
