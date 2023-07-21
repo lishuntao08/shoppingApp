@@ -103,13 +103,13 @@ export class HttpHandle {
     }
 
     public userDeposit(payType: string, amount: number, cb?: (data: any, isUpdatePayType: boolean) => void, multiples: number = 100) {//购买
-        this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: amount * multiples }, (data) => {
+        this.sendSafeBlanceMsg(HttpDefine.deposit, { chan: payType, amount: Math.round(amount * multiples), multiples: multiples }, (data) => {
             let revData = JSON.parse(data);
             if (revData.code == 0) {
                 dispatch("eventTimer");
                 cb && cb(revData.data.endpoint, false);
             } else if (revData.code == 20400001) {
-                if (revData.data.options) {
+                if (revData.data && revData.data.options) {
                     this._tableConfig.re.options = revData.data.options;
                 }
                 cb && cb("", true);

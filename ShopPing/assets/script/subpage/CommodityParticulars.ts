@@ -132,7 +132,6 @@ export class CommodityParticulars extends Component {
         const contentNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content', this.node);
         const itemNode = find('ScrollView/view/content/GreyBottom/ScrollView/view/content/item', this.node);
         contentNode.getComponent(UITransform).height = itemNode.getComponent(UITransform).height;
-        console.log(contentNode.getComponent(UITransform).height, itemNode.getComponent(UITransform).height, '------------------------------>')
     }
 
     //轮播动画
