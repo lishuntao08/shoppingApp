@@ -140,7 +140,7 @@ export class OrderPayment extends Component {
             this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
             this.orderInfo['Id'] = this.common.CurGoodId;
             
-            HttpHandle.Instance.userDeposit('100001', this.orderInfo.Money, (data, isUpdatePayType) => {
+            HttpHandle.Instance.userDeposit('200001', this.orderInfo.Money, (data, isUpdatePayType) => {
                 if (!isUpdatePayType) {
                     LocalStorageManager.getInstance().addOrder(this.orderInfo);
                     this.node.removeFromParent();
