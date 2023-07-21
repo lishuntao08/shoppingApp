@@ -37,7 +37,10 @@ export class Address extends Component {
     protected onEnable(): void {
         this.showInformation();
         this.addressList.children.forEach(element => {
+            element.off(Node.EventType.TOUCH_END);
             element.on(Node.EventType.TOUCH_END, this.selectAddressTouch, this);
+
+            element.getChildByName('Delete').off(Node.EventType.TOUCH_END);
             element.getChildByName('Delete').on(Node.EventType.TOUCH_END, this.delAddressTouch, this);
         });
     }
@@ -143,7 +146,6 @@ export class Address extends Component {
 
     //删除地址
     protected delAddressTouch(event: EventTouch) {
-        event.propagationStopped = true;
         let index = event.target.parent.getSiblingIndex();
         event.target.parent.destroy();
         console.log(event.target.parent, index, '下标');

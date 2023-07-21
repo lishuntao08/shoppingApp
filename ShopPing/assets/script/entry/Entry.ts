@@ -25,7 +25,7 @@ export class Entry extends EventComponent implements TableViewDelegate {
         this.updateDataByType(SPEC_TYPE_NAME);
 
         this.onD("updateDataByType", this.updateDataByType.bind(this));
-        this.onD("eventToTop", this.eventToTop.bind(this));
+        this.onD("eventToTop", this.eventToTop.bind(this));       
     }
 
     private updateDataByType(typeName: string) {
@@ -59,7 +59,6 @@ export class Entry extends EventComponent implements TableViewDelegate {
             this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: -1, content: "" });
         }
         this._tableViewV.reloadData();
-
     }
 
     updateCellData(view: TableView, cell: MyCell): void {
