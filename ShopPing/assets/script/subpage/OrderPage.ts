@@ -1,8 +1,10 @@
-import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node, NodeEventType, ScrollView, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node, NodeEventType, ScrollView, Sprite, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
+import { DataCofnig, GoodTypesDes, TypesSize } from '../DataConfig';
 import UiManager from '../common/UiManager';
+import { CocosTool } from '../pulic/CocosTool';
 
 @ccclass('OrderPage')
 export class OrderPage extends Component {
@@ -39,10 +41,25 @@ export class OrderPage extends Component {
 
  
     }
-    protected showInformation() {
+    protected async loadShopInformationById(id: number) {
+        let shopMesage = DataCofnig[id - 1];
+        let shopType = GoodTypesDes[shopMesage.goodType];
+        let paths = [
+            `items/${shopType}/${id}/1`,
+        ];
+    
+        log(id,'-------------------')
+        let promises = paths.map(path => CocosTool.Instance.asyncLoadSprites(path));
+        let sprites = await Promise.all(promises);
+    
+        return sprites;
+    }
+
+    protected async showInformation() {
         this.orderList.removeAllChildren();
         this.orderPageTitle.getComponent(Label).string = this.common._orderPageTitle;
         let orderInfo = LocalStorageManager.getInstance().getOrders();
+        log(orderInfo,'本地信息')
         for(let i = 0; i < orderInfo.length; i++) {
             // 获取预制体
             var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
@@ -50,25 +67,28 @@ export class OrderPage extends Component {
             log(orderInfo[i].Address,'地址')
             // 设置克隆预制体的位置和父节点
             prefab.parent = this.orderList;
+            let shopImg = await this.loadShopInformationById(orderInfo[i].Id);
 
         //     // 赋值
             Object.keys(orderInfo[i]).forEach(key => {
                 let nodeKey = ['Name', 'NumberType', 'PhoneNumber'].includes(key) ? 'icon/' + key : key;
                 let node = find(nodeKey, prefab);
                 if (node && node.getComponent(Label)) {
-                    log(orderInfo[i][key], '??');
+                    log(key, '??');
                     if (key === 'ProductName') {
                         node.getComponent(Label).string = orderInfo[i][key];
                         this.common.truncateText(node, 50);
-                    } else {
+                    }else if(key === 'Picture') {
+                        node.getComponent(Sprite).spriteFrame = shopImg[0];
+                    }else {
                         node.getComponent(Label).string = orderInfo[i][key];
                     }
 
                 }
             });
+            log(shopImg,'商品图片')
         }
 
-        log(this.orderList.children,'----------------------------->>>')
     }
 
     

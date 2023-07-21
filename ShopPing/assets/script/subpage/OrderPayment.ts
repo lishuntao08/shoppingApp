@@ -81,7 +81,6 @@ export class OrderPayment extends Component {
                 }
             }
             this.shopPicture.getComponent(Sprite).spriteFrame = e.sprites[0];
-            
             if (e.shopType !== 'type4' && e.shopType !== 'type5' && e.shopType !== 'type6') {
                 // 处理shopType不等于type4、type5、type6的逻辑
                     this.shopMessage.setScale(1.15,1.3);
@@ -139,7 +138,8 @@ export class OrderPayment extends Component {
             this.orderInfo['Name'] = this.userName.getComponent(Label).string;
             this.orderInfo['Adress'] = this.addRess.getComponent(Label).string;
             this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
-            log(this.orderInfo,'订单信息')
+            this.orderInfo['Id'] = this.common.CurGoodId;
+
              
             LocalStorageManager.getInstance().addOrder(this.orderInfo);
             // HttpHandle.Instance.userDeposit('1000001', this.orderInfo.number, (data, isUpdatePayType) => {
