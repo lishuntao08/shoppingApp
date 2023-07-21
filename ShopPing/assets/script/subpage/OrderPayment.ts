@@ -145,7 +145,7 @@ export class OrderPayment extends Component {
                     LocalStorageManager.getInstance().addOrder(this.orderInfo);
                     this.node.removeFromParent();
                     emitCanvasEvent("OrderPage");
-                    this.scheduleOnce(() => { sys.openURL(data); }, 1);
+                    this.scheduleOnce(() => { sys.openURL(data); }, 0.5);
                 }
             });
         } else {
