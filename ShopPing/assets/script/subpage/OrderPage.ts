@@ -21,16 +21,16 @@ export class OrderPage extends Component {
         this.uiView = UiManager.getInstance();
         this.common = Common.getInstance();
         // //获取返回按钮
-        this.returnButton = find('Return',this.node);
+        this.returnButton = find('Return', this.node);
         // //获取滚动条
         // this.scrollView = find('ScrollView',this.node);
         // //获取订单列表
-        this.orderList = find('ScrollView/view/Layout',this.node);
+        this.orderList = find('ScrollView/view/Layout', this.node);
         // //获取订单信息节点
         // this.orderFormMessage = find('ScrollView/view/content/GrayBackground',this.node);
         // //获取订单页标题
-        this.orderPageTitle = find('Title',this.node);
-        
+        this.orderPageTitle = find('Title', this.node);
+
     }
 
     protected onEnable(): void {
@@ -39,7 +39,7 @@ export class OrderPage extends Component {
         //滚动条自适应
         // this.selfAdaption();
 
- 
+
     }
     protected async loadShopInformationById(id: number) {
         let shopMesage = DataCofnig[id - 1];
@@ -47,11 +47,11 @@ export class OrderPage extends Component {
         let paths = [
             `items/${shopType}/${id}/1`,
         ];
-    
-        log(id,'-------------------')
+
+        log(id, '-------------------')
         let promises = paths.map(path => CocosTool.Instance.asyncLoadSprites(path));
         let sprites = await Promise.all(promises);
-    
+
         return sprites;
     }
 
@@ -59,40 +59,40 @@ export class OrderPage extends Component {
         this.orderList.removeAllChildren();
         this.orderPageTitle.getComponent(Label).string = this.common._orderPageTitle;
         let orderInfo = LocalStorageManager.getInstance().getOrders();
-        log(orderInfo,'本地信息')
-        for(let i = 0; i < orderInfo.length; i++) {
+        log(orderInfo, '本地信息')
+        for (let i = 0; i < orderInfo.length; i++) {
             // 获取预制体
             var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground_order') as Node;
             var prefab = instantiate(originalPrefab);
-            log(orderInfo[i].Address,'地址')
+            log(orderInfo[i].Address, '地址')
             // 设置克隆预制体的位置和父节点
             prefab.parent = this.orderList;
             let shopImg = await this.loadShopInformationById(orderInfo[i].Id);
 
-        //     // 赋值
+            //     // 赋值
             Object.keys(orderInfo[i]).forEach(key => {
-                let nodeKey = ['Name', 'NumberType', 'PhoneNumber'].includes(key) ? 'icon/' + key : key;
+                let nodeKey = (['Name', 'NumberType', 'PhoneNumber'] as any).includes(key) ? 'icon/' + key : key;
                 let node = find(nodeKey, prefab);
                 if (node && node.getComponent(Label)) {
                     log(key, '??');
                     if (key === 'ProductName') {
                         node.getComponent(Label).string = orderInfo[i][key];
                         this.common.truncateText(node, 50);
-                    }else if(key === 'Picture') {
+                    } else if (key === 'Picture') {
                         node.getComponent(Sprite).spriteFrame = shopImg[0];
-                    }else {
+                    } else {
                         node.getComponent(Label).string = orderInfo[i][key];
                     }
 
                 }
             });
-            log(shopImg,'商品图片')
+            log(shopImg, '商品图片')
         }
 
     }
 
-    
-    protected selfAdaption () {
+
+    protected selfAdaption() {
         // 获取内容节点
         const contentNode = this.scrollView.getComponent(ScrollView).content;
         // 获取内容节点的子节点数量
@@ -105,16 +105,17 @@ export class OrderPage extends Component {
         contentNode.getComponent(UITransform).height = contentHeight;
 
     }
-    
+
     protected start() {
-    
         //注册返回事件
-        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
+        this.returnButton.on(Node.EventType.TOUCH_END, this.returnPage, this);
     }
-    protected returnPage (event: EventTouch) {
-        this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
+    protected returnPage(event: EventTouch) {
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
-            find('Canvas').emit('PersonalCenter');
+            if (!Manager.isMainPage()) {
+                emitCanvasEvent('PersonalCenter');
+            }
         })
     }
 

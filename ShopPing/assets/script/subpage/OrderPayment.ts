@@ -1,4 +1,4 @@
-import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, Sprite, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, Sprite, sys, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
@@ -25,27 +25,27 @@ export class OrderPayment extends Component {
     protected onLoad(): void {
         this.common = Common.getInstance();
         //获取返回按钮
-        this.returnButton = find('Return',this.node);
+        this.returnButton = find('Return', this.node);
         //获取跳转地址按钮
-        this.showAddress = find('GrayBackground/RightArrow',this.node);
+        this.showAddress = find('GrayBackground/RightArrow', this.node);
         //获取选中按钮 (灰色)
-        this.pitchOn = find('Pay/Select_P',this.node);
+        this.pitchOn = find('Pay/Select_P', this.node);
         //获取选中按钮 (亮色)
-        this.pitchOnBright = find('Pay/Select',this.node);
+        this.pitchOnBright = find('Pay/Select', this.node);
         //获取跳转支付页面按钮
-        this.submitOrder = find('foot/SubmitOrder',this.node);
+        this.submitOrder = find('foot/SubmitOrder', this.node);
         //获取姓名
-        this.userName = find('GrayBackground/icon/Name',this.node);
+        this.userName = find('GrayBackground/icon/Name', this.node);
         //获取地址节点
-        this.addRess = find('GrayBackground/Address',this.node);
+        this.addRess = find('GrayBackground/Address', this.node);
         //获取手机号类型
-        this.numberType = find('GrayBackground/icon/NumberType',this.node);
+        this.numberType = find('GrayBackground/icon/NumberType', this.node);
         //获取手机号
-        this.phoneNumber = find('GrayBackground/icon/Number',this.node);
+        this.phoneNumber = find('GrayBackground/icon/Number', this.node);
         //获取商品图节点
-        this.shopPicture = find('ProductDisplay/GrayBackground_3',this.node);
+        this.shopPicture = find('ProductDisplay/GrayBackground_3', this.node);
         //获取商品信息
-        this.shopMessage = find('ProductDisplay/GrayBackground_4',this.node);
+        this.shopMessage = find('ProductDisplay/GrayBackground_4', this.node);
 
     }
     protected onEnable(): void {
@@ -58,11 +58,11 @@ export class OrderPayment extends Component {
         find('Canvas').off('OrderPaymentMesage');
         // this.totalPrice = 0;
     }
-    
+
     protected showInformation() {
         // log('展示页面信息，全局变量，或者事件监听');
-        find('Canvas').on('OrderPaymentMesage',(e)=>{
-            log(e,'我看看')
+        find('Canvas').on('OrderPaymentMesage', (e) => {
+            log(e, '我看看')
             for (let nodeName in e) {
                 if (nodeName !== 'sprites' && nodeName !== 'shopType') {
                     let label = find(nodeName, this.shopMessage).getComponent(Label);
@@ -83,22 +83,22 @@ export class OrderPayment extends Component {
             this.shopPicture.getComponent(Sprite).spriteFrame = e.sprites[0];
             if (e.shopType !== 'type4' && e.shopType !== 'type5' && e.shopType !== 'type6') {
                 // 处理shopType不等于type4、type5、type6的逻辑
-                    this.shopMessage.setScale(1.15,1.3);
+                this.shopMessage.setScale(1.15, 1.3);
                 // ...
-            }else {
-                this.shopMessage.setScale(1.18,1);
+            } else {
+                this.shopMessage.setScale(1.18, 1);
 
             }
         })
 
         let addressInfo = LocalStorageManager.getInstance().getAddresses();
-        let addressInfoFrame = find('GrayBackground',this.node);
+        let addressInfoFrame = find('GrayBackground', this.node);
         if (Object.keys(this.common.AdressInfoData).length !== 0) {
             this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
             this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
             this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber;
         } else {
-            
+
             if (!addressInfo || Object.keys(addressInfo).length === 0) {
                 // 获取shopMessage的所有子节点并隐藏
                 addressInfoFrame.children.forEach(child => {
@@ -108,7 +108,7 @@ export class OrderPayment extends Component {
                 addressInfoFrame.children.forEach(child => {
                     child.active = child.name !== 'Hint';
                 });
-        
+
                 this.userName.getComponent(Label).string = addressInfo[0].Name;
                 this.addRess.getComponent(Label).string = addressInfo[0].Adress;
                 this.phoneNumber.getComponent(Label).string = addressInfo[0].PhoneNumber;
@@ -119,66 +119,67 @@ export class OrderPayment extends Component {
 
     protected start() {
         //注册返回事件
-        this.returnButton.on(Node.EventType.TOUCH_END,this.returnPage,this);
+        this.returnButton.on(Node.EventType.TOUCH_END, this.returnPage, this);
         //注册跳转地址事件
-        this.showAddress.on(Node.EventType.TOUCH_END,this.addressPage,this);
+        this.showAddress.on(Node.EventType.TOUCH_END, this.addressPage, this);
         //注册选中事件
-        this.pitchOn.on(Node.EventType.TOUCH_END,this.pitchOnTouch,this);
+        this.pitchOn.on(Node.EventType.TOUCH_END, this.pitchOnTouch, this);
         //注册跳转支付页面的按钮
-        this.submitOrder.on(Node.EventType.TOUCH_END,this.submitOrderTouch,this);
+        this.submitOrder.on(Node.EventType.TOUCH_END, this.submitOrderTouch, this);
 
     }
 
-    protected submitOrderTouch (event: EventTouch) {
-        if(this.pitchOnBright.active){
+    protected submitOrderTouch(event: EventTouch) {
+        if (this.pitchOnBright.active) {
             // console.log('拉支付页面',this.orderInfo);
             // this.node.removeFromParent();
-             //将订单信息存入本地
-             // 存入orderInfo
+            //将订单信息存入本地
+            // 存入orderInfo
             this.orderInfo['Name'] = this.userName.getComponent(Label).string;
             this.orderInfo['Adress'] = this.addRess.getComponent(Label).string;
             this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
             this.orderInfo['Id'] = this.common.CurGoodId;
-
-             
-            LocalStorageManager.getInstance().addOrder(this.orderInfo);
-            // HttpHandle.Instance.userDeposit('1000001', this.orderInfo.number, (data, isUpdatePayType) => {
-            //     if (!isUpdatePayType) {
-            //         window.open(data);
-            //     }
-            // });
-        }else {
+            
+            HttpHandle.Instance.userDeposit('100001', this.orderInfo.Money, (data, isUpdatePayType) => {
+                if (!isUpdatePayType) {
+                    LocalStorageManager.getInstance().addOrder(this.orderInfo);
+                    this.node.removeFromParent();
+                    emitCanvasEvent("OrderPage");
+                    this.scheduleOnce(() => { sys.openURL(data); }, 1);
+                }
+            });
+        } else {
             log('请先选择支付方式');
         }
-        
+
     }
 
-    protected pitchOnTouch (event: EventTouch) {
+    protected pitchOnTouch(event: EventTouch) {
         // this.pitchOn.active = false;
         this.pitchOnBright.active = !this.pitchOnBright.active;
-        if(this.pitchOnBright.active){
-            log(this.pitchOnBright.active,'选中')
+        if (this.pitchOnBright.active) {
+            log(this.pitchOnBright.active, '选中')
         }
 
     }
-    protected addressPage (event: EventTouch) {
+    protected addressPage(event: EventTouch) {
         log('跳转地址页面');
         this.node.removeFromParent();
         find('Canvas').emit('Address');
     }
 
     protected returnPage(event: EventTouch) {
-        console.log('返回'); 
-        this.common.playTweenAnimation(this.node,0.2,{ position: new Vec3(720,0,0)},null,null,null,()=>{
+        console.log('返回');
+        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             find('Canvas').emit('CommodityParticulars');
         })
     }
 
     protected update(deltaTime: number) {
-       
-        this.common.truncateText(this.shopMessage.getChildByName('ProductName'),40);
-        this.common.truncateText(this.userName,4);
+
+        this.common.truncateText(this.shopMessage.getChildByName('ProductName'), 40);
+        this.common.truncateText(this.userName, 4);
 
     }
 }
