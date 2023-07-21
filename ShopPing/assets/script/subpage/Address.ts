@@ -9,7 +9,7 @@ const { ccclass, property } = _decorator;
 @ccclass('Address')
 export class Address extends Component {
     protected returnButton: any;
-    protected common: any;
+    protected common: Common;
     protected addAddressButton: Node;
     protected addressList: Node;
     protected delAddress: Node;
@@ -139,30 +139,25 @@ export class Address extends Component {
             element.getChildByName('Delete').on(Node.EventType.TOUCH_END, this.delAddressTouch, this);
 
         });
-
     }
 
     //删除地址
     protected delAddressTouch(event: EventTouch) {
-
         event.propagationStopped = true;
         let index = event.target.parent.getSiblingIndex();
         event.target.parent.destroy();
         console.log(event.target.parent, index, '下标');
         this.localStorage.removeAddressByIndex(index);
-
-
     }
-
-
 
     //选择地址
     protected selectAddressTouch(event: EventTouch) {
-        let addressInfo = {};
+        if (!Manager.isMainPage()) {
+            return;
+        }
         let addressData = this.localStorage.getAddressByIndex(event.target.getSiblingIndex());
-        this.common._addressInfoData = addressData;
-        let index = event.target.getSiblingIndex();
-        log(index, '选择地址');
+        this.common.AdressInfoData = addressData;
+        this.returnPage(null);
     }
 
     protected addAddressTouch(event: EventTouch) {
@@ -185,7 +180,7 @@ export class Address extends Component {
     update(deltaTime: number) {
         let addressInfo = this.localStorage.getAddresses();
         if (addressInfo.length === 0) {
-            this.common._addressInfoData = 0;
+            this.common.AdressInfoData = {};
         }
     }
 }

@@ -27,18 +27,25 @@ export class AddAddress extends Component {
         this.returnButton = find('Return', this.node);
         //获取姓名
         this.fullName = find('Layout/FullName/EditBox', this.node);
+        this.fullName.getComponent(EditBox).string = "";
         //获取街道地址
         this.streetAddress = find('Layout/StreetAddress/EditBox', this.node);
+        this.streetAddress.getComponent(EditBox).string = "";
         //获取其它（可选）
         this.optional = find('Layout/AptSuiteOther/EditBox', this.node);
+        this.optional.getComponent(EditBox).string = "";
         //获取邮政编码
         this.postalCode = find('Layout/PostalCode/EditBox', this.node);
+        this.postalCode.getComponent(EditBox).string = "";
         //获取城市
         this.city = find('Layout/City/EditBox', this.node);
+        this.city.getComponent(EditBox).string = "";
         //获取省份
         this.provinceTerritory = find('Layout/ProvinceTerritory/EditBox', this.node);
+        this.provinceTerritory.getComponent(EditBox).string = "";
         //获取电话号码
         this.phoneNumber = find('Layout/PhoneNumber/EditBox', this.node);
+        this.phoneNumber.getComponent(EditBox).string = ""
         //获取保存按钮
         this.save = find('Save', this.node);
     }

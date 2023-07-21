@@ -9,13 +9,13 @@ export class Common {
         this._curGoodId = v;
     }
 
-     //下单页地址信息
-    private _addressInfoData: object = {};
+    //下单页地址信息
+    private _addressInfoData: Object = {};
 
-    get AdressInfoData() {
+    get AdressInfoData():any {
         return this._addressInfoData;
     }
-    set AddressInfoData(data: object) {
+    set AdressInfoData(data: Object) {
         this._addressInfoData = data;
     }
 
