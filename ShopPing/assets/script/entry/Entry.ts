@@ -2,7 +2,7 @@ import { _decorator, Component, EventHandler, find, Node, v2, Widget } from 'cc'
 import EventComponent from '../pulic/TableView/EventComponent';
 import TableView, { TableViewDelegate } from '../pulic/TableView/TableView';
 import { CellData, MyCell } from './MyCell';
-import { DataCofnig, HotGoodsIndexList } from '../DataConfig';
+import { DataCofnig } from '../DataConfig';
 const { ccclass, property } = _decorator;
 
 const SPEC_TYPE_NAME = "All";
@@ -12,6 +12,8 @@ const SPEC_TITLE = "Hot Product";
 export class Entry extends EventComponent implements TableViewDelegate {
     private _datas: CellData[] = [];
     private _tableViewV: TableView = null!;
+
+    private _hotGoodsIndexList = [];
 
     onLoad() {
         this._tableViewV = find("list", this.node).getComponent(TableView);
@@ -27,6 +29,7 @@ export class Entry extends EventComponent implements TableViewDelegate {
     }
 
     protected start(): void {
+        this.genHotGoodsIndexList();
         this.updateDataByType(SPEC_TYPE_NAME);
         this.scheduleOnce(() => {
             this._tableViewV.scrollToTop();
@@ -40,9 +43,10 @@ export class Entry extends EventComponent implements TableViewDelegate {
         this._datas.push({ type: 3, dataIndex1: -1, dataIndex2: -1, content: typeName == SPEC_TYPE_NAME ? SPEC_TITLE : typeName });
         let aar = [];
         if (typeName == SPEC_TYPE_NAME) {
-            for (let i = 0; i < HotGoodsIndexList.length; i++) {
-                if (DataCofnig[HotGoodsIndexList[i]]) {
-                    aar.push(HotGoodsIndexList[i]);
+
+            for (let i = 0; i < this._hotGoodsIndexList.length; i++) {
+                if (DataCofnig[this._hotGoodsIndexList[i]]) {
+                    aar.push(this._hotGoodsIndexList[i]);
                 }
                 if (aar.length == 2) {
                     this._datas.push({ type: 4, dataIndex1: aar[0], dataIndex2: aar[1], content: "" });
@@ -96,6 +100,15 @@ export class Entry extends EventComponent implements TableViewDelegate {
     update(dt: number) {
 
     }
+
+    private genHotGoodsIndexList() {        
+        for (let i = 0; i < DataCofnig.length; i++) {
+            this._hotGoodsIndexList.push(i);
+        }
+        this._hotGoodsIndexList.sort(() => Math.random() - 0.5);
+    }
+
+
 }
 
 

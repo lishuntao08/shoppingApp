@@ -17,8 +17,6 @@ export const TypesSize = {//分类尺码配置
     "Kid's Shoes": ["1.5 Big kid", "2 Big kid", "3 Big kid", "4 Big kid", "5 Big kid", "6 Big kid", "7 Big kid"]
 }
 
-export const HotGoodsIndexList = [0, 1, 2, 3, 10, 40, 44, 66, 88, 91, 100, 121];//热度商品下标列表
-
 export const DataCofnig = [
     {
         id: 1,
@@ -1283,3 +1281,4 @@ export const DataCofnig = [
         oldPrc: 16.1,
         prc: 714.84
     }]
+

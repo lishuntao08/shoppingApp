@@ -75,6 +75,11 @@ export class CocosTool {
             })
         }
     }
+
+    public shuffle<T>(array: Array<T>) {
+        array.sort(() => Math.random() - 0.5);
+    }
+
 }
 
 
