@@ -1,4 +1,4 @@
-import { _decorator, Component, EventHandler, find, Node } from 'cc';
+import { _decorator, Component, EventHandler, find, Node, v2, Widget } from 'cc';
 import EventComponent from '../pulic/TableView/EventComponent';
 import TableView, { TableViewDelegate } from '../pulic/TableView/TableView';
 import { CellData, MyCell } from './MyCell';
@@ -22,10 +22,15 @@ export class Entry extends EventComponent implements TableViewDelegate {
         this._tableViewV.scrollEvents.push(eventHandlerH);
         this._tableViewV.delegate = this;
 
-        this.updateDataByType(SPEC_TYPE_NAME);
-
         this.onD("updateDataByType", this.updateDataByType.bind(this));
-        this.onD("eventToTop", this.eventToTop.bind(this));       
+        this.onD("eventToTop", this.eventToTop.bind(this));
+    }
+
+    protected start(): void {
+        this.updateDataByType(SPEC_TYPE_NAME);
+        this.scheduleOnce(() => {
+            this._tableViewV.scrollToTop();
+        }, 0.5)
     }
 
     private updateDataByType(typeName: string) {

@@ -149,8 +149,7 @@ export class Manager extends Component {
         await this.uiView.loadView('Entry', "prefab/Entry", Prefab);
         const entryUI = this.uiView.getPrefabFromPool('Entry') as Node;
         entryUI.addComponent(entryUI.name);
-        entryUI.parent = find("Content/Main", this.node);
-        entryUI.getComponent(Widget).updateAlignment();
+        entryUI.parent = find("Content/Main", this.node);        
         this.onClickBackHome();
     }
 
