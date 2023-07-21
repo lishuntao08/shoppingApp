@@ -64,7 +64,10 @@ export class Register extends Component {
                     info.userName = Account;
                     info.passward = PassWord;
                     LocalStorageManager.getInstance().saveLocalAccountInfo(info);
-                    this.returnPage(null);
+                    this.node.removeFromParent();
+                    if (!Manager.isMainPage()) {
+                        emitCanvasEvent("PersonalCenter");
+                    }
                 })
             }
         })

@@ -2,7 +2,6 @@ import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventT
 import Toast from '../pulic/Toast';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
-import { Manager } from './Manager';
 const { ccclass, property } = _decorator;
 
 @ccclass('Login')
@@ -39,7 +38,7 @@ export class Login extends Component {
     //返回
     private returnPage(event: EventTouch = null) {
         this.node.removeFromParent();
-        if (!Manager.Instance.isMainPage()) {
+        if (!Manager.isMainPage()) {
             emitCanvasEvent("PersonalCenter");
         }
     }

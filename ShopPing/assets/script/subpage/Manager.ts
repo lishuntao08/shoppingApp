@@ -16,9 +16,6 @@ const def_comTimer = 60;        //标准定时
 
 @ccclass('Manager')
 export class Manager extends Component {
-
-    public static Instance: Manager = null;
-
     protected eventTarget = new EventTarget();
     protected uiView: UiManager;
     protected scriptManagement: ScriptManagement;
@@ -43,8 +40,9 @@ export class Manager extends Component {
         this.common = Common.getInstance();
         // this.AlertManagers = AlertManagers.getInstance();
         this.createEntry();
-        Manager.Instance = this;
         Dispatcher.instance.add("eventTimer", this.eventTimer.bind(this), this);
+
+        window["Manager"] = this;
     }
 
     protected async start() {

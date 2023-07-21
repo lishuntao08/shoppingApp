@@ -3,10 +3,10 @@ import { Http, HttpClient, HttpPackage } from "./pulic/HttpClient";
 import Toast from "./pulic/Toast";
 
 const HttpCnf = {
-    // ipAddr: "https://www.hypergameclub.com:8003",
-    // ipAddr2: "https://www.hypergameclub.com:8002",
-    ipAddr: "http://123.57.217.78:8003",
-    ipAddr2: "http://123.57.217.78:8002",
+    ipAddr: "https://www.hypergameclub.com:8003",
+    ipAddr2: "https://www.hypergameclub.com:8002",
+    // ipAddr: "http://123.57.217.78:8003",
+    // ipAddr2: "http://123.57.217.78:8002",
 
     defaultId: "shop_test1",
     version: "9.9.9",
@@ -144,6 +144,7 @@ export class HttpHandle {
     }
 
     public depositSucNotice() {
+        if (!this._userData) return;
         this.sendSafeBlanceMsg(HttpDefine.depositSucNotice, {}, (data) => {
             let revData = JSON.parse(data);
             if (revData.code == 0) {

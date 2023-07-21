@@ -149,8 +149,8 @@ export class Address extends Component {
         let index = event.target.parent.getSiblingIndex();
         event.target.parent.destroy();
         console.log(event.target.parent, index, '下标');
-        this.localStorage.removeAddressByIndex(index );
-    
+        this.localStorage.removeAddressByIndex(index);
+
 
     }
 
@@ -174,7 +174,11 @@ export class Address extends Component {
         console.log('返回');
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
-            find('Canvas').emit('OrderPayment');
+            if (Manager.isMainPage()) {
+                emitCanvasEvent('OrderPayment');
+            } else {
+                emitCanvasEvent('PersonalCenter');
+            }
         })
     }
 
