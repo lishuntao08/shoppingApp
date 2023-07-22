@@ -95,9 +95,13 @@ export class OrderPayment extends Component {
         let addressInfo = LocalStorageManager.getInstance().getAddresses();
         let addressInfoFrame = find('GrayBackground', this.node);
         if (this.common.AdressInfoData && Object.keys(this.common.AdressInfoData).length !== 0) {
+            addressInfoFrame.children.forEach(child => {
+                child.active = child.name !== 'Hint';
+            });
             this.userName.getComponent(Label).string = this.common.AdressInfoData.Name;
             this.addRess.getComponent(Label).string = this.common.AdressInfoData.Adress;
             this.phoneNumber.getComponent(Label).string = this.common.AdressInfoData.PhoneNumber;
+
         } else {
             if (!addressInfo || Object.keys(addressInfo).length === 0) {
                 addressInfoFrame.children.forEach(child => {
