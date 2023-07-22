@@ -192,7 +192,8 @@ export class HttpHandle {
 
         ]
         httpPackage.data.data = data;
-        this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+        //this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+        this._clien.request(httpPackage, cb, (err) => { console.error(err.reason) });
     }
 
 
@@ -206,7 +207,8 @@ export class HttpHandle {
             { name: "Authorization", value: "Bearer " + this._userData.access_token }
         ]
         httpPackage.data.data = data;
-        this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+        //this._clien.request(httpPackage, cb, (err) => { Toast.show(err.reason); });
+        this._clien.request(httpPackage, cb, (err) => { console.error(err.reason) });
     }
 
 }
