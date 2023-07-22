@@ -2,6 +2,7 @@ import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, 
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
+import { HttpHandle } from '../HttpHandle';
 
 const { ccclass, property } = _decorator;
 
@@ -85,6 +86,7 @@ export class AddAddress extends Component {
 
         // 保存各个字段的值
         var savedData = {
+            userId:  HttpHandle.Instance.UserData.id,
             Name: this.fullName.getComponent(EditBox).string,
             Adress: this.streetAddress.getComponent(EditBox).string,
             optional: optionalValue,

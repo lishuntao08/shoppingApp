@@ -4,6 +4,7 @@ import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
 import UiManager from '../common/UiManager';
 import { CocosTool } from '../pulic/CocosTool';
+import { HttpHandle } from '../HttpHandle';
 const { ccclass, property } = _decorator;
 
 @ccclass('Address')
@@ -101,25 +102,29 @@ export class Address extends Component {
         // 清除所有子节点
         this.addressList.removeAllChildren();
         let addressInfo = this.localStorage.getAddresses();
+        let currentUserId = HttpHandle.Instance.UserData.id;        // 获取当前用户的id
+        
         for (let i = 0; i < addressInfo.length; i++) {
-            // 克隆预制体
-            var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground') as Node;
-            var prefab = instantiate(originalPrefab);
-            // 设置克隆预制体的位置和父节点
-            prefab.parent = this.addressList;
+            if(addressInfo[i].userId === currentUserId) {
+                // 克隆预制体
+                var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground') as Node;
+                var prefab = instantiate(originalPrefab);
+                // 设置克隆预制体的位置和父节点
+                prefab.parent = this.addressList;
 
-            // 赋值
-            Object.keys(addressInfo[i]).forEach(key => {
-                let nodeKey = key === 'Adress' ? key : 'icon/' + key;
-                let node = find(nodeKey, prefab);
-                if (node && node.getComponent(Label)) {
-                    if (key == "Name") {
-                        CocosTool.Instance.limitString(node.getComponent(Label), addressInfo[i][key], 128)
-                    } else {
-                        node.getComponent(Label).string = addressInfo[i][key];
+                // 赋值
+                Object.keys(addressInfo[i]).forEach(key => {
+                    let nodeKey = key === 'Adress' ? key : 'icon/' + key;
+                    let node = find(nodeKey, prefab);
+                    if (node && node.getComponent(Label)) {
+                        if (key == "Name") {
+                            CocosTool.Instance.limitString(node.getComponent(Label), addressInfo[i][key], 128)
+                        } else {
+                            node.getComponent(Label).string = addressInfo[i][key];
+                        }
                     }
-                }
-            });
+                });
+            }
         }
     }
 
