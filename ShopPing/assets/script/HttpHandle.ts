@@ -94,6 +94,7 @@ export class HttpHandle {
             let revData = JSON.parse(data);
             if (revData.code == 0) {
                 this.setLoginData(revData.data);
+                this._userData.nick_name = userName;
                 cb(true);
             } else {
                 Toast.show(revData.msg ?? "code:" + revData.code);
