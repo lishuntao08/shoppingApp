@@ -1,8 +1,9 @@
-import { _decorator, Component, EventTouch, find, Label, log, Node, NodeEventType, size, Sprite, sys, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, Label, Node, NodeEventType, size, Sprite, sys, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import { CocosTool } from '../pulic/CocosTool';
+import Toast from '../pulic/Toast';
 const { ccclass, property } = _decorator;
 
 @ccclass('OrderPayment')
@@ -62,18 +63,18 @@ export class OrderPayment extends Component {
     protected showInformation() {
         // log('展示页面信息，全局变量，或者事件监听');
         find('Canvas').on('OrderPaymentMesage', (e) => {
-            log(e, '我看看')
             for (let nodeName in e) {
                 if (nodeName !== 'sprites' && nodeName !== 'shopType') {
                     let label = find(nodeName, this.shopMessage).getComponent(Label);
                     if (nodeName === 'Money') {
                         let quantity = e.Number; // 获取数量属性
                         let totalPrice = parseFloat(e[nodeName].substring(2)) * quantity;
-                        label.string = '₱ ' + totalPrice.toFixed(2);
+                        label.string = e[nodeName];
+                        find('foot/Sum',this.node).getComponent(Label).string = 'Total ₱ ' + totalPrice.toFixed(2);
                         this.orderInfo[nodeName] = totalPrice;  // 存入orderInfo
                     } else if (nodeName === 'Number') {
                         label.string = 'X' + e[nodeName].toString();
-                        this.orderInfo[nodeName] = e[nodeName];  // 存入orderInfo
+                        this.orderInfo[nodeName] = 'X' + e[nodeName];  // 存入orderInfo
                     } else {
                         label.string = e[nodeName].toString();
                         this.orderInfo[nodeName] = e[nodeName];  // 存入orderInfo
@@ -127,17 +128,19 @@ export class OrderPayment extends Component {
     }
 
     protected submitOrderTouch(event: EventTouch) {
-        if (this.pitchOnBright.active) {
+        let Hint = find('GrayBackground/Hint', this.node);
+        if (this.pitchOnBright.active && !Hint.active) {
             // console.log('拉支付页面',this.orderInfo);
             // this.node.removeFromParent();
             //将订单信息存入本地
             // 存入orderInfo
             this.orderInfo['Name'] = this.userName.getComponent(Label).string;
-            this.orderInfo['Adress'] = this.addRess.getComponent(Label).string;
+            this.orderInfo['Address'] = this.addRess.getComponent(Label).string;
             this.orderInfo['PhoneNumber'] = this.phoneNumber.getComponent(Label).string;
             this.orderInfo['Id'] = this.common.CurGoodId;
             this.orderInfo['userId'] = HttpHandle.Instance.UserData.id;
-            HttpHandle.Instance.userDeposit('200001', this.orderInfo.Money, (data, isUpdatePayType) => {
+
+            HttpHandle.Instance.userDeposit('200001', this.orderInfo.Money, (data, isUpdatePayType) => {                
                 if (!isUpdatePayType) {
                     LocalStorageManager.getInstance().addOrder(this.orderInfo);
                     this.node.removeFromParent();
@@ -146,7 +149,9 @@ export class OrderPayment extends Component {
                 }
             });
         } else {
-            log('请先选择支付方式');
+            // 其他逻辑
+            Toast.show("Please select all necessary information");
+
         }
 
     }
@@ -154,13 +159,10 @@ export class OrderPayment extends Component {
     protected pitchOnTouch(event: EventTouch) {
         // this.pitchOn.active = false;
         this.pitchOnBright.active = !this.pitchOnBright.active;
-        if (this.pitchOnBright.active) {
-            log(this.pitchOnBright.active, '选中')
-        }
+      
 
     }
     protected addressPage(event: EventTouch) {
-        log('跳转地址页面');
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             find('Canvas').emit('Address');
@@ -168,7 +170,6 @@ export class OrderPayment extends Component {
     }
 
     protected returnPage(event: EventTouch) {
-        console.log('返回');
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             find('Canvas').emit('CommodityParticulars');

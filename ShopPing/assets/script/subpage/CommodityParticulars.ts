@@ -1,7 +1,8 @@
-import { _decorator, Color, Component, EventTouch, find, Label, log, Node, NodeEventType, PageView, path, ScrollView, Sprite, UITransform, v2, v3, Vec3 } from 'cc';
+import { _decorator, Color, Component, EventTouch, find, Label, Node, NodeEventType, PageView, path, ScrollView, Sprite, UITransform, v2, v3, Vec3 } from 'cc';
 import { DataCofnig, GoodTypesDes, TypesSize } from '../DataConfig';
 import { CocosTool } from '../pulic/CocosTool';
 import { Common } from '../common/Common';
+import { HttpHandle } from '../HttpHandle';
 
 const { ccclass, property } = _decorator;
 
@@ -81,27 +82,22 @@ export class CommodityParticulars extends Component {
         });
     }
     protected shopOrderTouch(event: EventTouch) {
-        console.log(this.node.parent, '下单，跳转下单页面，若未登录则跳转登录页面');
-        //存入尺码
-        this.shopInfo.Size = this.size;
-        //存入数量
-        this.shopInfo.Number = this.num;
-        log(this.shopInfo, '商品信息');
+        if (HttpHandle.Instance.UserData) {
+            //存入尺码
+            this.shopInfo.Size = this.size;
+            //存入数量
+            this.shopInfo.Number = this.num;
 
-        this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             find('Canvas').emit('OrderPayment');
             //传入信息
             find('Canvas').emit('OrderPaymentMesage', this.shopInfo);
-        })
-        
-       
-
-
+        }else {
+            emitCanvasEvent("Login");
+        }
     }
 
     protected returnPage(event: EventTouch) {
-        console.log('返回');
         this.currentPageIndex = 0;
         this.node.removeFromParent();
         const scrollView = find('ScrollView', this.node).getComponent(ScrollView);
@@ -188,7 +184,6 @@ export class CommodityParticulars extends Component {
 
         this.shopInfo.sprites.forEach((spriteFrame, index) => {
             let spriteNode = find('view/content', this.pageView).children[index];
-            console.log(this.pageView, '>>>>')
 
             if (spriteNode) {
                 let sprite = spriteNode.getComponent(Sprite);

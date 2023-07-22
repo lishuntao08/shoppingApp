@@ -1,4 +1,4 @@
-import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Vec3 } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import Toast from '../pulic/Toast';
 import { HttpHandle } from '../HttpHandle';
@@ -30,7 +30,6 @@ export class Register extends Component {
 
     //返回
     private returnPage(event: EventTouch) {
-        console.log('返回');
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();
             //加载Login页面            

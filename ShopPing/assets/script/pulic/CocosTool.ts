@@ -15,7 +15,6 @@ export class CocosTool {
             let promise = new Promise<SpriteFrame>((resolve, reject) => {
                 assetManager.loadRemote(url, SpriteFrame, (error: Error, resource: SpriteFrame) => {
                     if (error) {
-                        console.log("load texture " + url + " faied, " + error.message);
                         resolve(null);
                     } else {
                         resolve(resource);
@@ -28,7 +27,6 @@ export class CocosTool {
                 url = url + "/spriteFrame";
                 resources.load(url, SpriteFrame, (error: Error, resource: SpriteFrame) => {
                     if (error) {
-                        console.log("load texture " + url + " faied, " + error.message);
                         resolve(null);
                     } else {
                         resolve(resource);
