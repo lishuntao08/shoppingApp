@@ -63,7 +63,6 @@ export class Common {
 
     // 封装 Tween 动画的函数 
     public playTweenAnimation(node, duration: number, targetProps: any, delay?: number, durationTwo?: number, targetPropsTwo?: any, callback?: Function) {
-        console.log(node, targetProps)
         tween(node)
             .to(duration, targetProps)
             .delay(delay)

@@ -1,4 +1,4 @@
-import { _decorator, Component, EventTouch, find, instantiate, Label, Layout, log, Node, NodeEventType, Prefab, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, instantiate, Label, Layout, Node, NodeEventType, Prefab, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';
@@ -101,14 +101,12 @@ export class Address extends Component {
         // 清除所有子节点
         this.addressList.removeAllChildren();
         let addressInfo = this.localStorage.getAddresses();
-        log(addressInfo.length, '我看看')
         for (let i = 0; i < addressInfo.length; i++) {
             // 克隆预制体
             var originalPrefab = this.uiView.getPrefabFromPool('GrayBackground') as Node;
             var prefab = instantiate(originalPrefab);
             // 设置克隆预制体的位置和父节点
             prefab.parent = this.addressList;
-            log(this.addressList, '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
 
             // 赋值
             Object.keys(addressInfo[i]).forEach(key => {
@@ -146,9 +144,9 @@ export class Address extends Component {
 
     //删除地址
     protected delAddressTouch(event: EventTouch) {
+        event.propagationStopped = true;
         let index = event.target.parent.getSiblingIndex();
         event.target.parent.destroy();
-        console.log(event.target.parent, index, '下标');
         this.localStorage.removeAddressByIndex(index);
     }
 
@@ -158,7 +156,6 @@ export class Address extends Component {
         if (!Manager.isMainPage()) {
             return;
         }
-        log('11');
 
         let addressData = this.localStorage.getAddressByIndex(event.target.getSiblingIndex());
         this.common.AdressInfoData = addressData;
@@ -173,7 +170,6 @@ export class Address extends Component {
     }
 
     protected returnPage(event: EventTouch) {
-        console.log('返回');
 
         this.common.playTweenAnimation(this.node, 0.2, { position: new Vec3(720, 0, 0) }, null, null, null, () => {
             this.node.removeFromParent();

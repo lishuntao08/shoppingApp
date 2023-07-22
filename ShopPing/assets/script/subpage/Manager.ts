@@ -1,4 +1,4 @@
-import { _decorator, Component, instantiate, Node, Prefab, log, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents, UIOpacity, EventTouch, sys } from 'cc';
+import { _decorator, Component, instantiate, Node, Prefab, EventTarget, find, View, tween, v3, Vec2, Vec3, Widget, Label, BlockInputEvents, UIOpacity, EventTouch, sys } from 'cc';
 import UiManager from '../common/UiManager';
 import ScriptManagement from '../common/ScriptManagement';
 import { AlertManagers } from '../common/AlertManagers';

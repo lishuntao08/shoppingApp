@@ -1,4 +1,4 @@
-import { _decorator, Component, EventTouch, find, Label, log, Node, Vec3, } from 'cc';
+import { _decorator, Component, EventTouch, find, Label, Node, Vec3, } from 'cc';
 import { Common } from '../common/Common';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
@@ -78,12 +78,10 @@ export class PersonalCenter extends Component {
         const nodeName = event.target.name;
         switch (nodeName) {
             case 'Addresses':
-                log('Addresses');
                 find('Canvas').emit('Address');
 
                 break;
             case 'LogOut':
-                log('LogOut');
                 this.onClickLogOut();
                 break;
             default:

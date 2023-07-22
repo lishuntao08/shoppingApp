@@ -563,11 +563,9 @@ export default class TableView extends ScrollView {
 
         let cell = this.cellAtIndex(index);
         if (cell) {
-            console.log(`插入的Cell[${index}]在显示区域内`)
             let start = this._getCellIndex(cell);
             this._moveCellIndex(start);
         } else {
-            console.log(`插入的Cell${index}不在显示区域内,更新显示区域内的索引`);
             this._moveCellIndex(index);
         }
 

@@ -1,4 +1,4 @@
-import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, Prefab, Vec3 } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, Prefab, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 import Toast from '../pulic/Toast';

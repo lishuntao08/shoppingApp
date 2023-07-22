@@ -163,12 +163,10 @@ export class HttpClient {
         xhr.onreadystatechange = function () {
             if (xhr.readyState === 4) {
                 // Manager.loading.hide();
-                console.log("recv data is ", url);
                 if ((xhr.status >= 200 && xhr.status < 300)) {
                     if (xhr.responseType == "arraybuffer" || xhr.responseType == "blob") {
                         if (cb) cb(xhr.response);
                     } else {
-                        if (DEBUG) console.log(`htpp res(${xhr.responseText})`);
                         if (cb) cb(xhr.responseText);
                     }
                 } else {
@@ -234,7 +232,6 @@ export class HttpClient {
             }
             let sendData = this.convertData(httpPackage.data.data);
             xhr.send(sendData);
-            console.log("send data is ", url);
         }
         else {
             xhr.open(Http.Type.GET, url, httpPackage.data.async);
@@ -248,7 +245,6 @@ export class HttpClient {
                     xhr.setRequestHeader(header.name, header.value);
                 }
             }
-            console.log("send data is ", url);
             xhr.send();
         }
     }

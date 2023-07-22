@@ -1,4 +1,4 @@
-import { _decorator, Component, EditBox, EventTouch, find, log, Node, NodeEventType, } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, } from 'cc';
 import Toast from '../pulic/Toast';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';

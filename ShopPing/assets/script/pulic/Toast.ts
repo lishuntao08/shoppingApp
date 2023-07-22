@@ -34,7 +34,7 @@ export default class Toast extends Component {
         t.getChildByName("ConentLabel").getComponent(Label).string = title;
         arg = typeof (arg) == "number" ? arg : 1;
         tween(t)
-            .delay(0.8 * (arg - 1))
+            .delay(1.5 * (arg - 1))
             .to(0.3, { scale: v3(1, 1) })
             .delay(0.5)
             .call(() => {

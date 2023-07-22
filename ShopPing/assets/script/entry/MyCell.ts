@@ -45,7 +45,6 @@ export class MyCell extends TableViewCell {
         let Lab = find("name", this.item1Node).getComponent(Label);
         CocosTool.Instance.limitString(Lab, dataCnf.name, 280);
         find("prc", this.item1Node).getComponent(Label).string = "₱ " + dataCnf.prc;
-        console.log("------------>", dataCnf.id, "-=====", dataCnf.prc);
         this.item1Node.active = true;
         let btnNode = find("btn", this.item1Node);
         btnNode.off(Node.EventType.TOUCH_END);

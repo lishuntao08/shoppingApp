@@ -1,4 +1,4 @@
-import { _decorator, Component, EventTouch, find, instantiate, Label, log, Node, NodeEventType, ScrollView, Sprite, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, find, instantiate, Label, Node, NodeEventType, ScrollView, Sprite, UITransform, Vec3 } from 'cc';
 import { Common } from '../common/Common';
 import LocalStorageManager from '../pulic/LocalStorageManager';
 const { ccclass, property } = _decorator;
@@ -108,6 +108,8 @@ export class OrderPage extends Component {
                         if (key === 'ProductName') {
                             node.getComponent(Label).string = orderInfo[i][key];
                             this.common.truncateText(node, 50);
+                        } else if(key === 'Money'){
+                            node.getComponent(Label).string ='₱ ' + orderInfo[i][key];
                         } else {
                             node.getComponent(Label).string = orderInfo[i][key];
                         }
