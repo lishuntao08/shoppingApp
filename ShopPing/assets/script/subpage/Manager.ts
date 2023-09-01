@@ -165,8 +165,8 @@ export class Manager extends Component {
         WebName.on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
         find("lay/CustomerService", HeadNode).on(Node.EventType.TOUCH_END, this.onClickOpenIM, this);
 
-        find("Content/Foot/HomePage", this.node).on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
-        find("Content/Foot/Personage", this.node).on(Node.EventType.TOUCH_END, this.onClickPersonalCenter, this);
+        find("Content/Bottom/Foot/HomePage", this.node).on(Node.EventType.TOUCH_END, this.onClickBackHome, this);
+        find("Content/Bottom/Foot/Personage", this.node).on(Node.EventType.TOUCH_END, this.onClickPersonalCenter, this);
     }
 
     private onClickBackHome(event: EventTouch = null) {//回主页
@@ -182,8 +182,8 @@ export class Manager extends Component {
             this.mainNode.children[i].removeFromParent();
         }
 
-        find("Content/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 255;
-        find("Content/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 180;
+        find("Content/Bottom/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 255;
+        find("Content/Bottom/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 180;
     }
 
     private onClickPersonalCenter(event: EventTouch = null) {//到用户中心
@@ -192,8 +192,8 @@ export class Manager extends Component {
         this.mainNode.children[0].active = false;
         emitCanvasEvent("PersonalCenter");
 
-        find("Content/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 180;
-        find("Content/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 255;
+        find("Content/Bottom/Foot/HomePage", this.node).getComponent(UIOpacity).opacity = 180;
+        find("Content/Bottom/Foot/Personage", this.node).getComponent(UIOpacity).opacity = 255;
     }
 
     private onClickOpenIM() {//打开IM

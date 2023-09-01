@@ -1,4 +1,4 @@
-import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, } from 'cc';
+import { _decorator, Component, EditBox, EventTouch, find, Node, NodeEventType, sys, } from 'cc';
 import Toast from '../pulic/Toast';
 import { HttpHandle } from '../HttpHandle';
 import LocalStorageManager from '../pulic/LocalStorageManager';
@@ -10,6 +10,7 @@ export class Login extends Component {
     protected returnButton: Node;
     protected loginButton: Node;
     protected registerButton: Node;
+    private UserAgreement: any;
 
     protected onLoad(): void {
         //获取返回按钮
@@ -18,10 +19,11 @@ export class Login extends Component {
         this.loginButton = find('BackGround/SignIn', this.node);
         //获取登录按钮
         this.registerButton = find('Login', this.node);
-
+        this.UserAgreement = find('PrivacyAgreement/UserAgreement',this.node);
         let info = LocalStorageManager.getInstance().getLocalAccountInfo();
         find('BackGround/AccountInput', this.node).getComponent(EditBox).string = info.userName;
         find('BackGround/PassWordInput', this.node).getComponent(EditBox).string = info.passward;
+        
     }
 
     protected start(): void {
@@ -32,7 +34,12 @@ export class Login extends Component {
         this.loginButton.on(Node.EventType.TOUCH_END, this.register, this)
         //登录按钮
         this.registerButton.on(Node.EventType.TOUCH_END, this.login, this)
+        this.UserAgreement.on(Node.EventType.TOUCH_END, this.handleUserAgreement, this)
 
+    }
+
+    private handleUserAgreement(event:EventTouch) {
+        sys.openURL("http://www.joy678.com/shopdoc/");
     }
 
     //返回
